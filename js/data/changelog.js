@@ -2,6 +2,12 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.139': [
+    { type:'new', text:"Positions soldées : un titre sans quantité restante disparaît de la liste ; ses mouvements sont gardés et le racheter reprend son historique." },
+    { type:'new', text:"Ordres : une pastille « ⏱ Achat », « ⏱ Vente » ou « ⏱ N ordres » signale les positions qui ont un ordre limite en cours." },
+    { type:'fix', text:"PEA : 150 000 € d'apports au maximum (225 000 € avec le PEA-PME), quels que soient les retraits ; la fenêtre Apport affiche la place restante et refuse le dépassement." },
+    { type:'new', text:"Fiche d'un titre : « Trouver le cours » s'il n'est pas synchronisé (import CSV), « Changer de cotation » s'il l'est (autre place, autre titre du même ISIN)." },
+  ],
   '1.11.138': [
     { type:'fix', text:"Ajouter une position : la liste des cotations trouvées en ligne défile jusqu'au bout, même clavier ouvert, et la fiche défile sur les petits écrans." },
   ],

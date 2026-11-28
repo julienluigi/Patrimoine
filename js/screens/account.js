@@ -237,8 +237,21 @@ function renderAccount() {
 }
 
 // ── HOLDS HELPERS ──
+// Position soldée : plus aucune quantité détenue. Elle n'est plus affichée (liste du compte, nombre de valeurs, recherche),
+// mais reste dans les données avec ses mouvements : relevé du compte, ordres, et reprise si on rachète le même titre.
+function holdingClosed(h) {
+  return !!h && h.type !== 'Cash' && (h.transactions || []).length > 0 && !(Math.abs(+h.quantity || 0) > 1e-9);
+}
+function openHoldings(hs) { return (hs || []).filter(h => !holdingClosed(h)); }
+// Liste du compte : une position soldée reste visible tant qu'un ordre limite la vise (rachat prévu, écran « Ordres »)
+function accountHoldingsShown(acc) {
+  let ordered = new Set();
+  try { if (typeof oaRead === 'function') ordered = new Set((oaRead().orders || []).filter(o => String(o.accId) === String(acc.id)).map(o => String(o.holdId))); } catch (e) {}
+  return (acc.holdings || []).filter(h => !holdingClosed(h) || ordered.has(String(h.id)));
+}
+
 function getFilteredHoldings(acc) {
-  let hs=[...acc.holdings];
+  let hs=accountHoldingsShown(acc);
   if(S.search){const q=S.search.toLowerCase();hs=hs.filter(h=>h.name.toLowerCase().includes(q)||h.ticker.toLowerCase().includes(q));}
   hs.sort((a,b)=>{
     if(S.sort==='name'||S.sort==='type') return S.sortDir*a[S.sort].localeCompare(b[S.sort]);
@@ -247,10 +260,29 @@ function getFilteredHoldings(acc) {
   return hs;
 }
 
+// Ordres limites en cours (écran « Ordres ») par position du compte → { holdId: [ordres] }. Données illisibles : aucun indicateur.
+function pendingOrdersByHolding(acc) {
+  const m = {};
+  try {
+    if (acc && typeof oaRead === 'function') (oaRead().orders || []).filter(o => String(o.accId) === String(acc.id))
+      .forEach(o => { (m[String(o.holdId)] = m[String(o.holdId)] || []).push(o); });
+  } catch (e) {}
+  return m;
+}
+// Pastille « ordre en cours » d'une ligne de position : sens de l'ordre, ou leur nombre ; détail au survol
+function pendingOrderChipHTML(orders, currency) {
+  if (!orders || !orders.length) return '';
+  const side = o => (o.type === 'SELL' ? 'Vente' : 'Achat');
+  const label = orders.length > 1 ? `${orders.length} ordres` : side(orders[0]);
+  const title = orders.map(o => `${side(o)} ${o.qty} à ${fmtNative(o.limit, currency || 'EUR')}`).join(' · ');
+  return `<span class="hold-order" title="Ordre en cours : ${esc(title)}">⏱ ${label}</span>`;
+}
+
 function renderHoldsHTML(acc) {
   const el=document.getElementById('js-holds'); if(!el) return;
   const cnt=document.getElementById('js-hcnt');
   const hs=getFilteredHoldings(acc);
+  const orders=pendingOrdersByHolding(acc);   // indicateur d'ordre en cours sur la ligne
   if(cnt) cnt.textContent=`${hs.length} valeur${hs.length!==1?'s':''}`;
   if(!hs.length){el.innerHTML=`<div style="text-align:center;padding:30px 20px;color:var(--text2);font-size:14px">Aucun résultat</div>`;renderMovesHTML(acc);return;}
   el.innerHTML=`<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin:0 20px;overflow:hidden">`+
@@ -270,6 +302,7 @@ function renderHoldsHTML(acc) {
           </div>
           <div class="hold-item-bot">
             <div class="t-sm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap${stale?';color:var(--loss);font-weight:700':''}"${stale?` title="Cours non synchronisé (${esc(priceAgeLabel(h.quoteAt))})"`:''}>${h.quantity} × ${fmtNative(h.currentPrice, h.currency||'EUR')} · ${esc(h.type)}${stale?' · ⚠ cours obsolète':''}</div>
+            ${pendingOrderChipHTML(orders[String(h.id)], h.currency)}
             <div style="font-size:12px;font-weight:700;flex-shrink:0" class="${pctClass(h.pnlPct)}">${fmtPct(h.pnlPct)}</div>
           </div>
         </div>
