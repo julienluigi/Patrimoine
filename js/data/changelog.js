@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.140': [
+    { type:'new', text:"Import CSV : choisissez un compte existant ou créez-en un nouveau (type, établissement, nom) directement dans la fenêtre d'import." },
+  ],
   '1.11.139': [
     { type:'new', text:"Positions soldées : un titre sans quantité restante disparaît de la liste ; ses mouvements sont gardés et le racheter reprend son historique." },
     { type:'new', text:"Ordres : une pastille « ⏱ Achat », « ⏱ Vente » ou « ⏱ N ordres » signale les positions qui ont un ordre limite en cours." },
