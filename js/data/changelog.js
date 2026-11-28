@@ -2,8 +2,14 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.141': [
+    { type:'new', text:"Fiche d'un titre : « Changer de titre » remplace tout le titre de la position (nom, ticker, type, pays, secteur, cours), pas seulement son cours." },
+    { type:'new', text:"Import CSV : « Créer un nouveau compte » ouvre la fenêtre de création habituelle, puis revient à l'import avec ce compte." },
+    { type:'fix', text:"Le menu du bas reste affiché partout, y compris sur un compte ou la fiche d'un titre." },
+    { type:'fix', text:"Toutes les fenêtres tiennent dans l'écran et défilent, même clavier ouvert (création de compte, ajout de position, modification…)." },
+  ],
   '1.11.140': [
-    { type:'new', text:"Import CSV : choisissez un compte existant ou créez-en un nouveau (type, établissement, nom) directement dans la fenêtre d'import." },
+    { type:'new', text:"Import CSV : choisissez un compte existant ou créez-en un nouveau directement depuis la fenêtre d'import." },
   ],
   '1.11.139': [
     { type:'new', text:"Positions soldées : un titre sans quantité restante disparaît de la liste ; ses mouvements sont gardés et le racheter reprend son historique." },
