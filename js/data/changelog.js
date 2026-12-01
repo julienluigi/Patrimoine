@@ -2,6 +2,10 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.144': [
+    { type:'fix', text:"Import CSV : le nouveau compte n'est créé qu'à la validation de l'import ; annuler ne crée aucun compte." },
+    { type:'fix', text:"Mise à jour : l'application se recharge entièrement dès qu'une nouvelle version est installée (fini le menu du bas perdu après une mise à jour)." },
+  ],
   '1.11.143': [
     { type:'new', text:"DCA : plusieurs DCA en parallèle (chaque semaine, toutes les 2 semaines, chaque mois, chaque trimestre), un compte par titre, montants ou %." },
     { type:'new', text:"DCA : ajout de titre dynamique (tes positions, la base, la recherche en ligne) ; « C'est fait » ajoute les achats réels aux comptes, « Sauter » passe l'échéance." },
