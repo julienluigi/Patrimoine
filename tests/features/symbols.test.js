@@ -146,7 +146,7 @@ describe('changer de titre : toute la position change, pas la cotation de l\'anc
     expect(r.fields).toMatchObject({ ticker: 'AAVE', name: 'Aave', type: 'Crypto', sector: 'Crypto' });
   });
   it('refusé : ticker déjà présent dans le compte, ou interdit par les règles du compte', () => {
-    expect(R.symbolRetitle(total, ai, { others: [total, { id: 'h2', ticker: 'AI' }] }).error).toBe('AI est déjà une autre position de ce compte');
+    expect(R.symbolRetitle(total, ai, { others: [total, { id: 'h2', ticker: 'AI' }] }).error).toBe('AI existe déjà dans ce compte (position en cours ou soldée)');
     expect(R.symbolRetitle(total, { ...ai, id: 'MSFT', ticker: 'MSFT', currency: 'USD' }, { others: [], ruleError: (t, c) => (c === 'USA' ? 'PEA : actions européennes uniquement' : '') }).error)
       .toBe('PEA : actions européennes uniquement');
   });
@@ -157,5 +157,14 @@ describe('changer de titre : toute la position change, pas la cotation de l\'anc
     expect(fn).toContain('symbolSet(h.ticker, symbolEntry(c));');
     expect(fn.indexOf('Object.assign(h, r.fields)')).toBeLessThan(fn.indexOf('symbolSet(h.ticker'));
     expect(fn).not.toContain('symbolSet(ref.ticker');
+  });
+});
+
+describe('ajout de position : la cotation choisie remplit aussi le pays', () => {
+  it('base des titres, sinon place de cotation', () => {
+    const pos = readFileSync('js/modals/position.js', 'utf8');
+    const fn = pos.slice(pos.indexOf('function pickCandidate'), pos.indexOf("tickerInp.addEventListener('input'"));
+    expect(fn).toContain('(db&&db.country)||symbolCountryOf(c)');
+    expect(fn).toContain("document.getElementById('pos-country').value=ctry");
   });
 });

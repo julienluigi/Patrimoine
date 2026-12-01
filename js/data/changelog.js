@@ -2,6 +2,11 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.142': [
+    { type:'fix', text:"Ajouter une position : la cotation choisie en ligne remplit aussi le pays (plus de refus « indique le pays » sur un PEA)." },
+    { type:'fix', text:"Racheter un titre soldé en choisissant sa cotation en ligne reprend bien ce cours." },
+    { type:'fix', text:"Import CSV : refusé vers un compte synchronisé (eToro), qui est en lecture seule." },
+  ],
   '1.11.141': [
     { type:'new', text:"Fiche d'un titre : « Changer de titre » remplace tout le titre de la position (nom, ticker, type, pays, secteur, cours), pas seulement son cours." },
     { type:'new', text:"Import CSV : « Créer un nouveau compte » ouvre la fenêtre de création habituelle, puis revient à l'import avec ce compte." },
