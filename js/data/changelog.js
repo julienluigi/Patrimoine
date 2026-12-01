@@ -2,6 +2,11 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.143': [
+    { type:'new', text:"DCA : plusieurs DCA en parallèle (chaque semaine, toutes les 2 semaines, chaque mois, chaque trimestre), un compte par titre, montants ou %." },
+    { type:'new', text:"DCA : ajout de titre dynamique (tes positions, la base, la recherche en ligne) ; « C'est fait » ajoute les achats réels aux comptes, « Sauter » passe l'échéance." },
+    { type:'new', text:"DCA : ton ancien plan devient « Mon DCA » ; choisis le compte de chaque titre (Modifier) pour valider les échéances." },
+  ],
   '1.11.142': [
     { type:'fix', text:"Ajouter une position : la cotation choisie en ligne remplit aussi le pays (plus de refus « indique le pays » sur un PEA)." },
     { type:'fix', text:"Racheter un titre soldé en choisissant sa cotation en ligne reprend bien ce cours." },
