@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.147': [
+    { type:'new', text:"Adresse crypto : réseaux Arbitrum et Base ajoutés. À la création d'un compte, « Mise à jour automatique » → « Adresse crypto » crée le compte directement depuis l'adresse." },
+  ],
   '1.11.146': [
     { type:'new', text:"Crypto en self-custody : sur un compte Crypto, « Suivre une adresse publique » (Bitcoin, Ethereum + jetons, Solana + jetons). Les soldes sont lus sur la blockchain et mis à jour à chaque actualisation des cours." },
   ],
