@@ -2,6 +2,12 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.145': [
+    { type:'fix', text:"Changer de titre vers une autre devise : la confirmation s'affiche devant et se valide." },
+    { type:'fix', text:"Assistant : les positions soldées ne comptent plus comme des lignes du portefeuille." },
+    { type:'fix', text:"Fenêtres : renommer un compte et le menu du compte défilent aussi ; avec le clavier ouvert, la fenêtre se place au-dessus." },
+    { type:'fix', text:"DCA : ton ancien plan migré affiche bien ses échéances à valider ; un double appui sur « Valider » ou « Sauter » ne compte qu'une fois." },
+  ],
   '1.11.144': [
     { type:'fix', text:"Import CSV : le nouveau compte n'est créé qu'à la validation de l'import ; annuler ne crée aucun compte." },
     { type:'fix', text:"Mise à jour : l'application se recharge entièrement dès qu'une nouvelle version est installée (fini le menu du bas perdu après une mise à jour)." },
