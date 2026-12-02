@@ -3,7 +3,7 @@
 
 const CHANGELOG = {
   '1.11.146': [
-    { type:'feat', text:"Crypto en self-custody : sur un compte Crypto, « Suivre une adresse publique » (Bitcoin, Ethereum + jetons, Solana + jetons). Les soldes sont lus sur la blockchain et mis à jour à chaque actualisation des cours." },
+    { type:'new', text:"Crypto en self-custody : sur un compte Crypto, « Suivre une adresse publique » (Bitcoin, Ethereum + jetons, Solana + jetons). Les soldes sont lus sur la blockchain et mis à jour à chaque actualisation des cours." },
   ],
   '1.11.145': [
     { type:'fix', text:"Changer de titre vers une autre devise : la confirmation s'affiche devant et se valide." },
