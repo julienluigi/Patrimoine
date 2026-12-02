@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.146': [
+    { type:'feat', text:"Crypto en self-custody : sur un compte Crypto, « Suivre une adresse publique » (Bitcoin, Ethereum + jetons, Solana + jetons). Les soldes sont lus sur la blockchain et mis à jour à chaque actualisation des cours." },
+  ],
   '1.11.145': [
     { type:'fix', text:"Changer de titre vers une autre devise : la confirmation s'affiche devant et se valide." },
     { type:'fix', text:"Assistant : les positions soldées ne comptent plus comme des lignes du portefeuille." },
