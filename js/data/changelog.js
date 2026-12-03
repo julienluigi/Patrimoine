@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.149': [
+    { type:'fix', text:"Adresse crypto : réservée à un compte dédié (un compte avec des positions saisies à la main, comme une plateforme, n'en accueille pas) ; ce compte n'est proposé ni au DCA ni à l'import CSV." },
+  ],
   '1.11.148': [
     { type:'new', text:"Adresse crypto : une adresse 0x… est lue d'un coup sur Ethereum, Arbitrum, Base, Optimism, Polygon et BNB Chain (scanner multi-réseaux). La carte du compte indique où elle a été trouvée." },
   ],
