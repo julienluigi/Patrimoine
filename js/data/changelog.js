@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.150': [
+    { type:'new', text:"Immobilier : prêt in fine (intérêts seuls chaque mois, capital remboursé à la fin), au choix pour chaque crédit. La fiche d'un nouveau bien affiche directement un bloc de crédit." },
+  ],
   '1.11.149': [
     { type:'fix', text:"Adresse crypto : réservée à un compte dédié (un compte avec des positions saisies à la main, comme une plateforme, n'en accueille pas) ; ce compte n'est proposé ni au DCA ni à l'import CSV." },
   ],
