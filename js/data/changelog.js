@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.148': [
+    { type:'new', text:"Adresse crypto : une adresse 0x… est lue d'un coup sur Ethereum, Arbitrum, Base, Optimism, Polygon et BNB Chain (scanner multi-réseaux). La carte du compte indique où elle a été trouvée." },
+  ],
   '1.11.147': [
     { type:'new', text:"Adresse crypto : réseaux Arbitrum et Base ajoutés. À la création d'un compte, « Mise à jour automatique » → « Adresse crypto » crée le compte directement depuis l'adresse." },
   ],
