@@ -2,63 +2,27 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
-  '1.11.150': [
-    { type:'new', text:"Immobilier : prêt in fine (intérêts seuls chaque mois, capital remboursé à la fin), au choix pour chaque crédit. La fiche d'un nouveau bien affiche directement un bloc de crédit." },
+  '1.11.151': [
+    { type:'new', text:"Aperçu : Immobilier — prêt in fine au choix pour chaque crédit (intérêts seuls chaque mois, capital remboursé à la fin) ; bloc de crédit visible dès la création d'un bien." },
   ],
-  '1.11.149': [
-    { type:'fix', text:"Adresse crypto : réservée à un compte dédié (un compte avec des positions saisies à la main, comme une plateforme, n'en accueille pas) ; ce compte n'est proposé ni au DCA ni à l'import CSV." },
+  '1.11.127': [
+    { type:'new', text:"Crypto : suivre une adresse publique (self-custody) en lecture seule : Bitcoin, Ethereum et réseaux EVM, Solana. Le solde vient de la blockchain ; un compte suivi par une adresse n'est jamais proposé comme destination d'un import CSV ni d'un DCA." },
   ],
-  '1.11.148': [
-    { type:'new', text:"Adresse crypto : une adresse 0x… est lue d'un coup sur Ethereum, Arbitrum, Base, Optimism, Polygon et BNB Chain (scanner multi-réseaux). La carte du compte indique où elle a été trouvée." },
+  '1.11.126': [
+    { type:'new', text:"DCA : plusieurs DCA en parallèle, un compte par ligne, saisie dynamique et bouton « C'est fait » pour valider une échéance." },
+    { type:'new', text:"Cours : l'application cherche la cotation des titres non synchronisés (valable partout dans l'app)." },
+    { type:'new', text:"Positions soldées : masquées, historique conservé ; racheter un titre soldé reprend la position." },
+    { type:'fix', text:"Fenêtres : elles tiennent dans l'écran et défilent, même avec le clavier ouvert." },
   ],
-  '1.11.147': [
-    { type:'new', text:"Adresse crypto : réseaux Arbitrum et Base ajoutés. À la création d'un compte, « Mise à jour automatique » → « Adresse crypto » crée le compte directement depuis l'adresse." },
+  '1.11.125': [
+    { type:'fix', text:"Changer le type d'un compte : un type impossible pour ce compte est grisé avec sa raison (ex. un compte-titres avec des actions ne peut pas devenir un Livret A ; un seul Livret A par personne). Les autres types restent accessibles ; un compte vide peut prendre n'importe quel type. Les fenêtres de création et de modification d'un compte défilent au doigt." },
   ],
-  '1.11.146': [
-    { type:'new', text:"Crypto en self-custody : sur un compte Crypto, « Suivre une adresse publique » (Bitcoin, Ethereum + jetons, Solana + jetons). Les soldes sont lus sur la blockchain et mis à jour à chaque actualisation des cours." },
+  '1.11.124': [
+    { type:'new', text:"Comptes liés à un service : un compte eToro peut être mis à jour automatiquement en lecture seule (solde, positions, copies de traders). Lien « Mettre à jour via un service » à la création du compte ; la clé reste sur l'appareil." },
+    { type:'fix', text:"Un compte lié ne peut plus être modifié à la main (mouvements, ordres, import CSV, titres) : la prochaine synchro aurait effacé la saisie. « Supprimer tous les comptes » et la restauration d'une sauvegarde effacent aussi les clés devenues inutiles." },
   ],
-  '1.11.145': [
-    { type:'fix', text:"Changer de titre vers une autre devise : la confirmation s'affiche devant et se valide." },
-    { type:'fix', text:"Assistant : les positions soldées ne comptent plus comme des lignes du portefeuille." },
-    { type:'fix', text:"Fenêtres : renommer un compte et le menu du compte défilent aussi ; avec le clavier ouvert, la fenêtre se place au-dessus." },
-    { type:'fix', text:"DCA : ton ancien plan migré affiche bien ses échéances à valider ; un double appui sur « Valider » ou « Sauter » ne compte qu'une fois." },
-  ],
-  '1.11.144': [
-    { type:'fix', text:"Import CSV : le nouveau compte n'est créé qu'à la validation de l'import ; annuler ne crée aucun compte." },
-    { type:'fix', text:"Mise à jour : l'application se recharge entièrement dès qu'une nouvelle version est installée (fini le menu du bas perdu après une mise à jour)." },
-  ],
-  '1.11.143': [
-    { type:'new', text:"DCA : plusieurs DCA en parallèle (chaque semaine, toutes les 2 semaines, chaque mois, chaque trimestre), un compte par titre, montants ou %." },
-    { type:'new', text:"DCA : ajout de titre dynamique (tes positions, la base, la recherche en ligne) ; « C'est fait » ajoute les achats réels aux comptes, « Sauter » passe l'échéance." },
-    { type:'new', text:"DCA : ton ancien plan devient « Mon DCA » ; choisis le compte de chaque titre (Modifier) pour valider les échéances." },
-  ],
-  '1.11.142': [
-    { type:'fix', text:"Ajouter une position : la cotation choisie en ligne remplit aussi le pays (plus de refus « indique le pays » sur un PEA)." },
-    { type:'fix', text:"Racheter un titre soldé en choisissant sa cotation en ligne reprend bien ce cours." },
-    { type:'fix', text:"Import CSV : refusé vers un compte synchronisé (eToro), qui est en lecture seule." },
-  ],
-  '1.11.141': [
-    { type:'new', text:"Fiche d'un titre : « Changer de titre » remplace tout le titre de la position (nom, ticker, type, pays, secteur, cours), pas seulement son cours." },
-    { type:'new', text:"Import CSV : « Créer un nouveau compte » ouvre la fenêtre de création habituelle, puis revient à l'import avec ce compte." },
-    { type:'fix', text:"Le menu du bas reste affiché partout, y compris sur un compte ou la fiche d'un titre." },
-    { type:'fix', text:"Toutes les fenêtres tiennent dans l'écran et défilent, même clavier ouvert (création de compte, ajout de position, modification…)." },
-  ],
-  '1.11.140': [
-    { type:'new', text:"Import CSV : choisissez un compte existant ou créez-en un nouveau directement depuis la fenêtre d'import." },
-  ],
-  '1.11.139': [
-    { type:'new', text:"Positions soldées : un titre sans quantité restante disparaît de la liste ; ses mouvements sont gardés et le racheter reprend son historique." },
-    { type:'new', text:"Ordres : une pastille « ⏱ Achat », « ⏱ Vente » ou « ⏱ N ordres » signale les positions qui ont un ordre limite en cours." },
-    { type:'fix', text:"PEA : 150 000 € d'apports au maximum (225 000 € avec le PEA-PME), quels que soient les retraits ; la fenêtre Apport affiche la place restante et refuse le dépassement." },
-    { type:'new', text:"Fiche d'un titre : « Trouver le cours » s'il n'est pas synchronisé (import CSV), « Changer de cotation » s'il l'est (autre place, autre titre du même ISIN)." },
-  ],
-  '1.11.138': [
-    { type:'fix', text:"Ajouter une position : la liste des cotations trouvées en ligne défile jusqu'au bout, même clavier ouvert, et la fiche défile sur les petits écrans." },
-  ],
-  '1.11.137': [
-    { type:'new', text:"Ajouter une position : « Chercher en ligne » trouve la bonne cotation (bourse ou crypto, avec place, devise et cours). Le titre a son cours dès sa création." },
-    { type:'new', text:"Non synchro : touchez un titre pour trouver son cours ; le choix vaut partout dans l'appli. Sans cotation en ligne : cours saisi à la main, avec un rappel s'il a plus d'un mois." },
-    { type:'new', text:"Sauvegarde : choisissez où l'enregistrer (OneDrive, mail, dossier, téléchargement)." },
+  '1.11.123': [
+    { type:'fix', text:"Actualisation des cours : les symboles spéciaux (indices comme ^FCHI, devises comme EURUSD=X) sont maintenant correctement transmis au service de cours." },
   ],
   '1.11.122': [
     { type:'fix', text:"Graphiques : si l'application se lance dans une fenêtre pas encore dimensionnée, la courbe ne devient plus invisible (largeur minimale garantie)." },
