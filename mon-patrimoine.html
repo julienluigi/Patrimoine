@@ -80,7 +80,6 @@
   <div id="s-stale"      class="screen no-nav"></div>
   <div id="s-immo"       class="screen no-nav"></div>
   <div id="s-immodetail" class="screen no-nav"></div>
-  <div id="s-credits"     class="screen no-nav"></div>
   <div id="s-creditdetail" class="screen no-nav"></div>
 
   <!-- Barre par défaut : remplacée par renderNav() (raccourcis personnalisés) dès que le JS tourne.
@@ -832,6 +831,7 @@
       </div>
     </div>
     <button class="form-submit" id="cf-submit">Enregistrer</button>
+    <div class="tap hidden" id="cf-edit-cancel" style="text-align:center;margin-top:10px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer">Annuler la modification</div>
     <div id="cf-list" style="margin-top:6px"></div>
   </div>
 </div>
@@ -987,6 +987,7 @@
 <script src="js/data/changelog.js"></script>
 <script src="js/core/screens.js"></script>
 <script src="js/core/modals.js"></script>
+<script src="js/core/dirty-guard.js"></script>
 <script src="js/core/storage.js"></script>
 <script src="js/core/themes.js"></script>
 <script src="js/core/ui.js"></script>
@@ -1014,6 +1015,7 @@
 <script src="js/features/realestate-calc.js"></script>
 <script src="js/features/realestate-storage.js"></script>
 <script src="js/features/wealth.js"></script>
+<script src="js/features/net-history.js"></script>
 <script src="js/features/account-perf.js"></script>
 <script src="js/features/tax-envelope.js"></script>
 <script src="js/features/savings.js"></script>
@@ -1036,6 +1038,7 @@
 <script src="js/modals/order.js"></script>
 <script src="js/modals/cashflow.js"></script>
 <script src="js/modals/cash-adjust.js"></script>
+<script src="js/screens/net-chart.js"></script>
 <script src="js/screens/home-links.js"></script>
 <script src="js/screens/dashboard.js"></script>
 <script src="js/screens/accounts.js"></script>

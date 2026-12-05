@@ -13,7 +13,7 @@
 // ⚠️ Ce numéro EST le 3e chiffre de la version applicative : patrimoine-vNN ↔ 1.11.NN.
 // Le bumper ici oblige à mettre APP_VERSION à jour dans mon-patrimoine.js (et inversement).
 // L'écran Réglages → À propos affiche le cache réellement actif et signale un écart.
-const CACHE = 'patrimoine-v152';
+const CACHE = 'patrimoine-v153';
 const SHELL = [
   './index.html',
   './mon-patrimoine.html',
@@ -26,6 +26,7 @@ const SHELL = [
   './js/data/changelog.js',
   './js/core/screens.js',
   './js/core/modals.js',
+  './js/core/dirty-guard.js',
   './js/core/storage.js',
   './js/core/themes.js',
   './js/core/ui.js',
@@ -52,6 +53,7 @@ const SHELL = [
   './js/features/realestate-calc.js',
   './js/features/realestate-storage.js',
   './js/features/wealth.js',
+  './js/features/net-history.js',
   './js/features/account-perf.js',
   './js/features/tax-envelope.js',
   './js/features/savings.js',
@@ -75,6 +77,7 @@ const SHELL = [
   './js/modals/order.js',
   './js/modals/cashflow.js',
   './js/modals/cash-adjust.js',
+  './js/screens/net-chart.js',
   './js/screens/home-links.js',
   './js/screens/dashboard.js',
   './js/screens/accounts.js',

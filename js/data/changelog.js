@@ -2,11 +2,13 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
-  '1.11.152': [
-    { type:'fix', text:"Aperçu : performance d'un compte — une régularisation des liquidités n'est plus comptée comme un apport : son écart (dividendes, frais…) est un gain ou une perte." },
-  ],
-  '1.11.151': [
-    { type:'new', text:"Aperçu : Immobilier — prêt in fine au choix pour chaque crédit (intérêts seuls chaque mois, capital remboursé à la fin) ; bloc de crédit visible dès la création d'un bien." },
+  '1.11.153': [
+    { type:'new', text:"Aperçu : Accueil — évolution du patrimoine NET (1M, 3M, 6M, 1A, YTD, Tout), variation de la période et ce qui l'explique (apports, performance des comptes, capital remboursé) ; la variation du jour et le P&L des positions disparaissent. La même courbe est dans l'Analyse." },
+    { type:'new', text:"Aperçu : Comptes regroupés par couleur (Bourse & crypto, Épargne, Liquidités), avec total et part de chaque groupe ; groupes repliables, glisser-déposer dans un groupe." },
+    { type:'new', text:"Aperçu : Immo & crédits — un seul module : chaque bien avec ses crédits, puis les autres crédits." },
+    { type:'new', text:"Aperçu : Ordres — les échéances DCA à valider s'y affichent et se valident sur place ; la pastille les compte." },
+    { type:'new', text:"Aperçu : modifier un apport, un retrait ou une régularisation déjà saisis." },
+    { type:'new', text:"Aperçu : une fenêtre de saisie commencée demande confirmation avant de se fermer (toucher à côté, ✕ ou retour)." },
   ],
   '1.11.127': [
     { type:'new', text:"Crypto : suivre une adresse publique (self-custody) en lecture seule : Bitcoin, Ethereum et réseaux EVM, Solana. Le solde vient de la blockchain ; un compte suivi par une adresse n'est jamais proposé comme destination d'un import CSV ni d'un DCA." },
