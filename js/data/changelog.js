@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.156': [
+    { type:'fix', text:"Aperçu : Immo & crédits — les crédits d'un bien tiennent en une ligne : % du capital remboursé et reste dû, cumulés s'il y a plusieurs crédits. Le détail reste dans la fiche du bien." },
+  ],
   '1.11.155': [
     { type:'fix', text:"Aperçu : Comptes groupés — les 3 catégories du choix du type à la création : Bourse et crypto, Assurance-vie et retraite, Livrets et comptes courants (mêmes couleurs)." },
   ],
