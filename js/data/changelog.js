@@ -2,6 +2,10 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.158': [
+    { type:'new', text:"Aperçu : import / export CSV complet — comptes, achats, ventes, dividendes, apports, retraits, régularisations, biens et crédits dans un seul fichier (colonne « Nature ») ; doublons ignorés ; Réglages › Exporter CSV." },
+    { type:'fix', text:"Aperçu : import CSV jamais bloqué — titre hors base classé d'après son nom et sa place (.PA = France), règles du compte signalées dans « À surveiller » au lieu de bloquer, confirmation de nouveau cliquable." },
+  ],
   '1.11.157': [
     { type:'fix', text:"Aperçu : DCA — « C'est fait » propose toujours l'apport correspondant, coché par défaut, même sur un compte qui n'a encore aucun apport (décochable)." },
   ],
