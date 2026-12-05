@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.154': [
+    { type:'fix', text:"Aperçu : Comptes groupés — Pilier 3a, PER et épargne salariale sont rangés dans Épargne." },
+  ],
   '1.11.153': [
     { type:'new', text:"Aperçu : Accueil — évolution du patrimoine NET (1M, 3M, 6M, 1A, YTD, Tout), variation de la période et ce qui l'explique (apports, performance des comptes, capital remboursé) ; la variation du jour et le P&L des positions disparaissent. La même courbe est dans l'Analyse." },
     { type:'new', text:"Aperçu : Comptes regroupés par couleur (Bourse & crypto, Épargne, Liquidités), avec total et part de chaque groupe ; groupes repliables, glisser-déposer dans un groupe." },
