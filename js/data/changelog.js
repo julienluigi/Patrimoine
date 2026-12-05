@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.152': [
+    { type:'fix', text:"Aperçu : performance d'un compte — une régularisation des liquidités n'est plus comptée comme un apport : son écart (dividendes, frais…) est un gain ou une perte." },
+  ],
   '1.11.151': [
     { type:'new', text:"Aperçu : Immobilier — prêt in fine au choix pour chaque crédit (intérêts seuls chaque mois, capital remboursé à la fin) ; bloc de crédit visible dès la création d'un bien." },
   ],
