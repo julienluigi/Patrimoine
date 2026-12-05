@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.155': [
+    { type:'fix', text:"Aperçu : Comptes groupés — les 3 catégories du choix du type à la création : Bourse et crypto, Assurance-vie et retraite, Livrets et comptes courants (mêmes couleurs)." },
+  ],
   '1.11.154': [
     { type:'fix', text:"Aperçu : Comptes groupés — Pilier 3a, PER et épargne salariale sont rangés dans Épargne." },
   ],
