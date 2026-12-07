@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.160': [
+    { type:'fix', text:"Aperçu : cryptos — cours dans la devise de la position (BTC en EUR) ; avant, le cours en dollars était pris pour des euros. « Trouver le cours » propose directement la crypto en EUR." },
+  ],
   '1.11.159': [
     { type:'new', text:"Aperçu : graphique d'une position — achats et ventes affichés à leur prix (« A 141,54 », « V 99,50 »), sans chevauchement ; au toucher, quantité et prix du jour ; un mouvement d'avant la période n'est plus collé au bord gauche." },
   ],
