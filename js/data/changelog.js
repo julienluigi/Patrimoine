@@ -2,35 +2,17 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
-  '1.11.160': [
-    { type:'fix', text:"Aperçu : cryptos — cours dans la devise de la position (BTC en EUR) ; avant, le cours en dollars était pris pour des euros. « Trouver le cours » propose directement la crypto en EUR." },
-  ],
-  '1.11.159': [
-    { type:'new', text:"Aperçu : graphique d'une position — achats et ventes affichés à leur prix (« A 141,54 », « V 99,50 »), sans chevauchement ; au toucher, quantité et prix du jour ; un mouvement d'avant la période n'est plus collé au bord gauche." },
-  ],
-  '1.11.158': [
-    { type:'new', text:"Aperçu : import / export CSV complet — comptes, achats, ventes, dividendes, apports, retraits, régularisations, biens et crédits dans un seul fichier (colonne « Nature ») ; doublons ignorés ; Réglages › Exporter CSV." },
-    { type:'fix', text:"Aperçu : import CSV jamais bloqué — titre hors base classé d'après son nom et sa place (.PA = France), règles du compte signalées dans « À surveiller » au lieu de bloquer, confirmation de nouveau cliquable." },
-  ],
-  '1.11.157': [
-    { type:'fix', text:"Aperçu : DCA — « C'est fait » propose toujours l'apport correspondant, coché par défaut, même sur un compte qui n'a encore aucun apport (décochable)." },
-  ],
-  '1.11.156': [
-    { type:'fix', text:"Aperçu : Immo & crédits — les crédits d'un bien tiennent en une ligne : % du capital remboursé et reste dû, cumulés s'il y a plusieurs crédits. Le détail reste dans la fiche du bien." },
-  ],
-  '1.11.155': [
-    { type:'fix', text:"Aperçu : Comptes groupés — les 3 catégories du choix du type à la création : Bourse et crypto, Assurance-vie et retraite, Livrets et comptes courants (mêmes couleurs)." },
-  ],
-  '1.11.154': [
-    { type:'fix', text:"Aperçu : Comptes groupés — Pilier 3a, PER et épargne salariale sont rangés dans Épargne." },
-  ],
-  '1.11.153': [
-    { type:'new', text:"Aperçu : Accueil — évolution du patrimoine NET (1M, 3M, 6M, 1A, YTD, Tout), variation de la période et ce qui l'explique (apports, performance des comptes, capital remboursé) ; la variation du jour et le P&L des positions disparaissent. La même courbe est dans l'Analyse." },
-    { type:'new', text:"Aperçu : Comptes regroupés par couleur (Bourse & crypto, Épargne, Liquidités), avec total et part de chaque groupe ; groupes repliables, glisser-déposer dans un groupe." },
-    { type:'new', text:"Aperçu : Immo & crédits — un seul module : chaque bien avec ses crédits, puis les autres crédits." },
-    { type:'new', text:"Aperçu : Ordres — les échéances DCA à valider s'y affichent et se valident sur place ; la pastille les compte." },
-    { type:'new', text:"Aperçu : modifier un apport, un retrait ou une régularisation déjà saisis." },
-    { type:'new', text:"Aperçu : une fenêtre de saisie commencée demande confirmation avant de se fermer (toucher à côté, ✕ ou retour)." },
+  '1.11.128': [
+    { type:'new', text:"Accueil : l'évolution du patrimoine net (comptes, immobilier, crédits) sur 1M, 3M, 6M, 1A, depuis le 1er janvier ou depuis le début, avec ce qui explique la variation (apports, performance, capital remboursé, immobilier). La même courbe est dans l'Analyse." },
+    { type:'new', text:"Comptes regroupés par catégorie (Bourse et crypto, Assurance-vie et retraite, Livrets et comptes courants), avec leur total ; chaque groupe se replie." },
+    { type:'new', text:"Immo & crédits : un seul module pour les biens, leurs crédits et les autres crédits. Prêt in fine possible pour chaque crédit." },
+    { type:'new', text:"Import / export CSV complet : comptes, achats, ventes, dividendes, apports, retraits, intérêts, régularisations, biens et crédits. Un fichier exporté se réimporte tel quel ; les lignes déjà présentes sont ignorées." },
+    { type:'new', text:"Comptes : un apport, un retrait, des intérêts ou une régularisation déjà saisis se modifient d'un toucher sur la ligne." },
+    { type:'new', text:"Ordres : les échéances DCA à valider s'y affichent et se valident sur place (la pastille les compte)." },
+    { type:'improve', text:"Fenêtres de saisie : fermer (fond, ✕, retour ou Échap) après avoir commencé à saisir demande confirmation avant de perdre la saisie." },
+    { type:'improve', text:"DCA : l'apport d'une échéance est toujours proposé ; il n'est pas coché d'office sur un compte qui a des achats mais aucun apport (son solde baisserait des achats précédents)." },
+    { type:'improve', text:"Import CSV : les règles du compte ne bloquent plus l'import ; un titre non conforme est importé, puis signalé dans « À surveiller »." },
+    { type:'fix', text:"Performance d'un compte : une régularisation des liquidités n'est plus comptée comme un apport (son écart fait partie du gain ou de la perte)." },
   ],
   '1.11.127': [
     { type:'new', text:"Crypto : suivre une adresse publique (self-custody) en lecture seule : Bitcoin, Ethereum et réseaux EVM, Solana. Le solde vient de la blockchain ; un compte suivi par une adresse n'est jamais proposé comme destination d'un import CSV ni d'un DCA." },
