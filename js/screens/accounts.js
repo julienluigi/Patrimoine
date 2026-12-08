@@ -6,15 +6,15 @@
 function accListSub(a) {
   const known = typeof ACCOUNT_TYPE_INFO !== 'undefined' && ACCOUNT_TYPE_INFO[a.type];
   const savings = typeof isSavingsAccount === 'function' && isSavingsAccount(a) && !(a.holdings || []).length;
-  const what = savings ? (a.rate != null ? `${String(a.rate).replace('.', ',')} %` : 'Livret')
+  const what = savings ? (a.rate != null ? `${String(a.rate).replace('.', ',')} %` : a.type === 'Compte courant' ? 'Compte courant' : 'Livret')   // un compte courant n'est pas un « livret »
     : (n => `${n} valeur${n > 1 ? 's' : ''}`)((typeof openHoldings === 'function' ? openHoldings(a.holdings) : a.holdings).length);   // positions soldées non comptées
   return [known ? '' : (a.type || ''), what, a.bank || ''].filter(Boolean).join(' · ');
 }
 
-// ── GROUPES ── les 3 catégories du choix du type à la création (ACCOUNT_TYPE_GROUPS, js/features/account-rules.js) :
-// Bourse et crypto, Assurance-vie et retraite, Livrets et comptes courants. Couleur = celle de la catégorie (--tp-<tone>).
+// ── GROUPES ── les 4 catégories du choix du type à la création (ACCOUNT_TYPE_GROUPS, js/features/account-rules.js) :
+// Bourse et crypto, Assurance-vie et retraite, Comptes courants, Livrets. Couleur = celle de la catégorie (--tp-<tone>).
 // Un type hors liste (données anciennes : SCPI, saisie libre…) est rangé d'après son nom. L'ordre des comptes est conservé dans chaque groupe.
-const _ACC_GROUPS_FALLBACK = [{ label: 'Bourse et crypto', tone: 'bourse' }, { label: 'Assurance-vie et retraite', tone: 'retraite' }, { label: 'Livrets et comptes courants', tone: 'livret' }];
+const _ACC_GROUPS_FALLBACK = [{ label: 'Bourse et crypto', tone: 'bourse' }, { label: 'Assurance-vie et retraite', tone: 'retraite' }, { label: 'Comptes courants', tone: 'courant' }, { label: 'Livrets', tone: 'livret' }];
 function accGroupList() {
   const src = typeof ACCOUNT_TYPE_GROUPS !== 'undefined' ? ACCOUNT_TYPE_GROUPS : _ACC_GROUPS_FALLBACK;
   return src.map(g => ({ k: g.tone, label: g.label, color: `var(--tp-${g.tone})` }));
@@ -23,7 +23,8 @@ function accGroup(a) {
   const tone = typeof accTypeTone === 'function' ? accTypeTone(a.type) : '';
   if (tone) return tone;
   const t = (a.type || '').toLowerCase();
-  if (/courant|\b(livret|ldds|lep|pel|cel)\b|à terme|épargne suisse/.test(t)) return 'livret';
+  if (/courant/.test(t)) return 'courant';
+  if (/\b(livret|ldds|lep|pel|cel)\b|à terme|épargne suisse/.test(t)) return 'livret';
   if (/assurance|pilier|retraite|\bper\b|épargne salariale/.test(t)) return 'retraite';
   return 'bourse';
 }
@@ -87,8 +88,11 @@ function _accCardHTML(a, w, gridView, anim) {
 function _accSummaryHTML(groups, w) {
   if (!groups.length) return '';
   const n = S.accounts.filter(a => !a.observer).length;
+  // Un seul bouton pour tout replier / tout déplier : « Tout déplier » quand tous les groupes affichés sont repliés, sinon « Tout replier »
+  const allClosed = groups.every(g => _accGroupClosed(g.k));
+  const toggle = groups.length > 1 ? `<button type="button" class="accg-all tap" id="js-acc-toggle-all" data-all="${allClosed ? 'open' : 'close'}">${allClosed ? 'Tout déplier' : 'Tout replier'}</button>` : '';
   return `<div class="accg-sum px">
-    <div class="t-label">Comptes financiers · ${n}</div>
+    <div class="row" style="justify-content:space-between;align-items:center"><div class="t-label">Comptes financiers · ${n}</div>${toggle}</div>
     <div class="t-num accg-total">${masked(w)}</div>
     ${groups.length > 1 ? `<div class="accg-bar" aria-hidden="true">${groups.filter(g => g.value > 0).map(g => `<span style="flex:${g.value.toFixed(2)};background:${g.color}"></span>`).join('')}</div>
     <div class="accg-leg">${groups.map(g => `<span><i style="background:${g.color}"></i>${g.label} ${Math.round(g.pct)} %</span>`).join('')}</div>` : ''}
@@ -151,6 +155,12 @@ SCREEN_BIND.comptes = function (el, id) {
       S.accGroupsClosed=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];
       saveSettings(); _skipAccAnim=true; renderScreen('comptes');
     }));
+    // Tout replier / tout déplier d'un coup (même mémorisation que le repli d'un groupe)
+    const allBtn=el.querySelector('#js-acc-toggle-all');
+    allBtn?.addEventListener('click',()=>{
+      S.accGroupsClosed=allBtn.dataset.all==='close'?accGroups(S.accounts,0).map(g=>g.k):[];
+      saveSettings(); _skipAccAnim=true; renderScreen('comptes');
+    });
     el.querySelector('#js-acc-add')?.addEventListener('click', openAccModal);
     el.querySelector('#js-acc-view')?.addEventListener('click', ()=>{
       S.accountsView = S.accountsView==='grid' ? 'list' : 'grid';
