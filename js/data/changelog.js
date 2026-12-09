@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.164': [
+    { type:'fix', text:"Synthèse : la carte Patrimoine affiche le financier, l'immobilier et les crédits en lignes, sans montant coupé." },
+  ],
   '1.11.163': [
     { type:'new', text:"L'onglet Analyse s'appelle maintenant Synthèse et a été refait : patrimoine (net, financier, immobilier, crédits), « Où est ton argent » en blocs par classe ou par compte, exposition par pays, secteurs ou devises, écart aux objectifs avec le montant à renforcer ou alléger." },
     { type:'new', text:"Objectifs d'allocation : tous les types d'actifs (fonds euros, crypto, immobilier en option), modifiables directement dans la Synthèse." },
