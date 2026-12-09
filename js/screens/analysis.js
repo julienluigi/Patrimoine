@@ -87,7 +87,8 @@ function synSquarify(items, H = 0.62) {
 }
 function synMapItems(d, view) {
   if (view === 'Comptes') {
-    const list = d.accs.map((a, i) => ({ name: a.name || a.type || 'Compte', value: (+a.value || 0) * accShare(a), color: ACCTYPE_C[i % ACCTYPE_C.length], acc: a.id }));
+    const pal = ACCTYPE_C.filter(c => c !== '#00D68F');   // le vert reste à l'immobilier
+    const list = d.accs.map((a, i) => ({ name: a.name || a.type || 'Compte', value: (+a.value || 0) * accShare(a), color: pal[i % pal.length], acc: a.id }));
     const immo = d.wealth.property - d.wealth.debt;
     if (d.wealth.count) list.push({ name: 'Immobilier net', value: immo, color: ASSET_C.Immobilier });
     return list.filter(x => x.value > 0).sort((a, b) => b.value - a.value);
@@ -97,18 +98,20 @@ function synMapItems(d, view) {
 function synMapHTML(d) {
   const items = synMapItems(d, _syn.map), tot = items.reduce((s, i) => s + i.value, 0);
   const rects = synSquarify(items);
-  const small = [];
+  // Dans un bloc : le nom (sur 2 lignes au plus) et le %, jamais le montant ; un bloc étroit ne montre que le %.
+  // Tous les montants sont dans la légende sous la carte : rien n'est tronqué.
   const blocks = rects.map(r => {
-    const p = tot > 0 ? r.value / tot * 100 : 0, big = r.w > 22 && r.h > 24, mid = !big && r.w > 9 && r.h > 12;
-    if (!big) small.push(`${esc(r.name)} ${p.toFixed(0)} %`);
+    const p = tot > 0 ? r.value / tot * 100 : 0, named = r.w >= 18 && r.h >= 22, pct = !named && r.w >= 9 && r.h >= 10;
     return `<div class="syn-tm-b${r.acc ? ' tap' : ''}" ${r.acc ? `data-syn-acc="${esc(r.acc)}"` : ''} title="${esc(r.name)} · ${p.toFixed(1)} %" style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;background:${r.color}">
-      ${big ? `<b>${esc(r.name)}</b><span>${p.toFixed(0)} % · ${masked(r.value)}</span>` : mid ? `<span>${p.toFixed(0)} %</span>` : ''}</div>`;
+      ${named ? `<b>${esc(r.name)}</b><span>${p.toFixed(0)} %</span>` : pct ? `<span>${p.toFixed(0)} %</span>` : ''}</div>`;
   }).join('');
+  const legend = items.map(i => `<div class="syn-leg${i.acc ? ' tap' : ''}" ${i.acc ? `data-syn-acc="${esc(i.acc)}"` : ''}>
+      <i style="background:${i.color}"></i><span class="syn-leg-n">${esc(i.name)}</span><span class="t-num"><b>${(tot > 0 ? i.value / tot * 100 : 0).toFixed(0)} %</b> <span class="t-sm">· ${masked(i.value)}</span></span></div>`).join('');
   return `<div class="syn-card">
     <div class="syn-label">Où est ton argent</div>
     ${_synChips('map', ['Classes', 'Comptes'])}
     <div class="syn-tm" role="img" aria-label="Répartition ${_syn.map === 'Comptes' ? 'par compte' : 'par classe'}">${blocks}</div>
-    ${small.length ? `<div class="t-sm" style="margin-top:8px">Aussi : ${small.join(' · ')}</div>` : ''}
+    <div class="syn-legend">${legend}</div>
     ${_syn.map === 'Classes' ? pocketNotesHTML(d, '') : '<div class="t-sm" style="margin-top:6px">Touche un compte pour l\'ouvrir.</div>'}
   </div>`;
 }
@@ -152,14 +155,16 @@ function wealthCardHTML(d) {
   // Une ligne par composante (libellé + détail à gauche, montant à droite) : aucun montant tronqué, même à 6 chiffres
   const cell = (k, v, sub, cls = '') => `<div class="syn-cell"><span>${k}<br><span class="t-sm">${sub}</span></span><span class="syn-cell-v t-num ${cls}">${v}</span></div>`;
   const nAcc = d.accs.length;
+  // Part des actifs (brut = financier + immobilier) : affichée dès qu'il y a de l'immobilier ou des dettes
+  const pctOf = v => (w.count || debt > 0) && w.gross > 0 ? `<b>${Math.round(v / w.gross * 100)} %</b> des actifs · ` : '';
   return `<div class="wl-card">
     <div class="t-label">Patrimoine net</div>
     <div class="wl-amount t-num">${masked(d.tot)}</div>
     <div class="t-sm">${debt > 0 ? 'dettes déduites' : 'aucune dette'}</div>
     <div class="syn-cells">
-      ${cell('Financier', masked(w.financial), `${nAcc} compte${nAcc === 1 ? '' : 's'}`)}
-      ${w.count ? cell('Immobilier', masked(w.property), `${w.count} bien${w.count === 1 ? '' : 's'}`) : ''}
-      ${debt > 0 ? cell('Crédits', '− ' + masked(debt), w.gross > 0 ? `${Math.round(debt / w.gross * 100)} % des actifs` : '', 'loss') : ''}
+      ${cell('Financier', masked(w.financial), `${pctOf(w.financial)}${nAcc} compte${nAcc === 1 ? '' : 's'}`)}
+      ${w.count ? cell('Immobilier', masked(w.property), `${pctOf(w.property)}${w.count} bien${w.count === 1 ? '' : 's'}`) : ''}
+      ${debt > 0 ? cell('Crédits', '− ' + masked(debt), w.gross > 0 ? `<b>${Math.round(debt / w.gross * 100)} %</b> des actifs` : '', 'loss') : ''}
     </div>
     ${homeReadWarnings().map(x=>`<div class="t-sm" style="margin-top:6px;color:var(--loss)">⚠ ${esc(x.text)}</div>`).join('')}
   </div>`;

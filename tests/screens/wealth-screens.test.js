@@ -62,10 +62,10 @@ describe('Analyse', () => {
   it('carte Patrimoine : net, financier, immobilier et crédits (en % des actifs)', () => {
     props = [prop()];
     const html = render();
-    expect(html).toMatch(/Financier<br><span class="t-sm">1 compte<\/span><\/span><span class="syn-cell-v t-num ">1000.00/);
-    expect(html).toMatch(/Immobilier<br><span class="t-sm">1 bien<\/span><\/span><span class="syn-cell-v t-num ">100000.00/);
-    expect(html).toMatch(/Crédits<br><span class="t-sm">\d+ % des actifs<\/span><\/span><span class="syn-cell-v t-num loss">− \d/);
-    expect(html).toContain('% des actifs');
+    expect(html).toMatch(/Financier<br><span class="t-sm"><b>1 %<\/b> des actifs · 1 compte<\/span><\/span><span class="syn-cell-v t-num ">1000.00/);
+    expect(html).toMatch(/Immobilier<br><span class="t-sm"><b>99 %<\/b> des actifs · 1 bien<\/span><\/span><span class="syn-cell-v t-num ">100000.00/);
+    expect(html).toMatch(/Crédits<br><span class="t-sm"><b>\d+ %<\/b> des actifs<\/span><\/span><span class="syn-cell-v t-num loss">− \d/);
+    expect(html).toContain('%</b> des actifs');
     expect(html).toContain('1 bien');
   });
   it('sans bien ni crédit : ni immobilier ni crédits, « aucune dette »', () => {
@@ -104,6 +104,12 @@ describe('Analyse', () => {
     const items = m.synMapItems(wealth.analysisData(S.accounts, props, TODAY, () => 0), 'Comptes');
     expect(items.map(i => i.name)).toEqual(['Immobilier net', 'PEA']);
     expect(items[1].acc).toBe('a');
+  });
+  it('carte : le montant n\'est jamais dans un bloc, la légende liste chaque élément avec % et montant', () => {
+    props = [prop()];
+    const html = render();
+    expect(html).toMatch(/class="syn-leg"[^>]*>\s*<i[^>]*><\/i><span class="syn-leg-n">Actions<\/span><span class="t-num"><b>\d+ %<\/b> <span class="t-sm">· 1000.00/);
+    expect(html).not.toMatch(/syn-tm-b[^>]*>[^<]*<b>[^<]*<\/b><span>[^<]*·/);
   });
   it('objectifs : tous les types d\'actifs, écart en euros, immobilier seulement s\'il est inclus', () => {
     const m = load();
