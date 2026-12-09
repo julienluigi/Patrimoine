@@ -2,6 +2,10 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.166': [
+    { type:'improve', text:"Synthèse : l'écart aux objectifs n'apparaît que si tu as fixé des objectifs ; la première saisie part de ta répartition actuelle." },
+    { type:'improve', text:"Projection : montants alignés, en k€." },
+  ],
   '1.11.165': [
     { type:'improve', text:"Synthèse : « Où est ton argent » plus lisible (nom et % dans les blocs, chaque montant dans la liste dessous) ; la carte Patrimoine donne la part des actifs en %." },
     { type:'fix', text:"Balayage gauche / droite : il suit l'ordre des onglets de la barre du bas, même personnalisée." },
