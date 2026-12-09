@@ -2,6 +2,10 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.165': [
+    { type:'improve', text:"Synthèse : « Où est ton argent » plus lisible (nom et % dans les blocs, chaque montant dans la liste dessous) ; la carte Patrimoine donne la part des actifs en %." },
+    { type:'fix', text:"Balayage gauche / droite : il suit l'ordre des onglets de la barre du bas, même personnalisée." },
+  ],
   '1.11.164': [
     { type:'fix', text:"Synthèse : la carte Patrimoine affiche le financier, l'immobilier et les crédits en lignes, sans montant coupé." },
   ],
