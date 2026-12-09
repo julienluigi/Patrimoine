@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.168': [
+    { type:'fix', text:"Accueil, « À surveiller » : en mode discret, les montants masqués s'affichent correctement." },
+  ],
   '1.11.167': [
     { type:'improve', text:"Synthèse : les objectifs d'allocation se replient, avec en résumé le nombre d'écarts à corriger." },
   ],
