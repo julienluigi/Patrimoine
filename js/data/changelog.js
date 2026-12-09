@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.169': [
+    { type:'new', text:"Immobilier : crédit « à paliers » (la mensualité change en cours de prêt). Saisis les premiers paliers, le dernier est calculé." },
+  ],
   '1.11.168': [
     { type:'fix', text:"Accueil, « À surveiller » : en mode discret, les montants masqués s'affichent correctement." },
   ],
