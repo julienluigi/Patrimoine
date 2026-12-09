@@ -2,6 +2,15 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.163': [
+    { type:'new', text:"L'onglet Analyse s'appelle maintenant Synthèse et a été refait : patrimoine (net, financier, immobilier, crédits), « Où est ton argent » en blocs par classe ou par compte, exposition par pays, secteurs ou devises, écart aux objectifs avec le montant à renforcer ou alléger." },
+    { type:'new', text:"Objectifs d'allocation : tous les types d'actifs (fonds euros, crypto, immobilier en option), modifiables directement dans la Synthèse." },
+    { type:'improve', text:"DCA : les objectifs de patrimoine passent sous la projection, dans la Synthèse." },
+    { type:'new', text:"Alertes de prix : la devise du titre est affichée, et on peut créer une alerte sur un titre qu'on ne détient pas (il est ajouté aux titres suivis)." },
+    { type:'fix', text:"Livret A et LDDS affichent les mêmes informations (taux réglementé, intérêts par an)." },
+    { type:'fix', text:"Un compte se met à jour dès qu'on modifie un titre ou un mouvement, sans devoir en sortir." },
+    { type:'fix', text:"Titres non synchronisés : choisir le vrai titre met tout de suite le cours et l'écran à jour." },
+  ],
   '1.11.133': [
     { type:'new', text:"Comptes : un bouton « Tout replier / Tout déplier » pour fermer ou ouvrir tous les groupes d'un coup." },
   ],
