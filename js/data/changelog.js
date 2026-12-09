@@ -2,6 +2,9 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
+  '1.11.167': [
+    { type:'improve', text:"Synthèse : les objectifs d'allocation se replient, avec en résumé le nombre d'écarts à corriger." },
+  ],
   '1.11.166': [
     { type:'improve', text:"Synthèse : l'écart aux objectifs n'apparaît que si tu as fixé des objectifs ; la première saisie part de ta répartition actuelle." },
     { type:'improve', text:"Projection : montants alignés, en k€." },
