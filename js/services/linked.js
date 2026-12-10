@@ -80,6 +80,46 @@ async function linkedGet(id, call, params, headers) {
   return r.json();
 }
 
+// POST <PROXY_URL>?api=<id>&call=<appel> : corps texte (ex. Kraken : « nonce=… », signé sur l'appareil)
+async function linkedPost(id, call, body, headers) {
+  let r;
+  try {
+    r = await fetch(`${PROXY_URL}?api=${encodeURIComponent(id)}&call=${encodeURIComponent(call)}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...headers }, body });
+  } catch (e) { const err = new Error(linkedErrorText(id, 0)); err.status = 0; throw err; }
+  if (!r.ok) { const err = new Error(linkedErrorText(id, r.status, r.headers.get('Retry-After'))); err.status = r.status; throw err; }
+  return r.json();
+}
+
+// ── Positions lues en quantités (Kraken…) ──
+// Aligne les positions d'un compte lié sur des quantités lues : la position garde son historique ; une hausse ou une baisse
+// de quantité devient un mouvement daté du jour au cours du jour (prix de revient conservé d'une lecture à l'autre) ;
+// un actif disparu est vendu. assets = [{ key, ticker, name, type, currency, qty, price }]. Fonction pure sur acc.
+function linkedApplyQty(acc, assets, today, provider, recalc = () => {}) {
+  const seen = new Set();
+  acc.holdings = acc.holdings || [];
+  const held = h => (h.transactions || []).reduce((s, t) => s + (t.type === 'BUY' ? +t.qty : t.type === 'SELL' ? -t.qty : 0), 0);
+  assets.forEach(a => {
+    seen.add(a.key);
+    let h = acc.holdings.find(x => x.linkKey === a.key);
+    if (!h) {
+      if (!(a.qty > 0)) return;
+      h = { id: provider + '-' + a.key.replace(/[^a-z0-9]+/gi, '-'), ticker: a.ticker, name: a.name || a.ticker, type: a.type || 'Crypto',
+        sector: a.type === 'Crypto' ? 'Crypto' : 'Autre', country: '—', currency: a.currency || 'USD', sync: provider, linkKey: a.key, transactions: [] };
+      acc.holdings.push(h);
+    }
+    h.name = a.name || h.name;
+    if (a.price > 0) { h.currentPrice = a.price; h.quoteAt = null; }
+    const diff = a.qty - held(h);
+    if (Math.abs(diff) > Math.max(1e-9, Math.abs(a.qty) * 1e-9)) h.transactions.push({ date: today, type: diff > 0 ? 'BUY' : 'SELL', qty: +Math.abs(diff).toFixed(10), price: h.currentPrice || 0 });
+    recalc(h);
+  });
+  acc.holdings.forEach(h => {
+    if (!h.linkKey || seen.has(h.linkKey)) return;
+    const q = held(h);
+    if (q > 1e-12) { h.transactions.push({ date: today, type: 'SELL', qty: +q.toFixed(10), price: h.currentPrice || 0 }); recalc(h); }
+  });
+}
+
 // ── Synchro ──
 // Comptes liés à synchroniser au démarrage (dernière synchro de plus d'1 h, ou jamais)
 function linkedDue(accounts, now = Date.now()) {

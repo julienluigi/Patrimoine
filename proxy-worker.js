@@ -7,9 +7,13 @@
    2) ?chart=MC.PA&range=5y&interval=1d → historique Yahoo (v8 chart)
    3) ?search=FR0013412269              → recherche Yahoo (nom/ISIN → symbole, v1 search)
    4) ?api=<service>&call=<appel>[&…]   → comptes liés (lecture seule), table LINKED_APIS ci-dessous
-      ex. ?api=etoro&call=pnl, ?api=etoro&call=instruments&ids=1001,100000
+      ex. ?api=etoro&call=pnl, ?api=etoro&call=instruments&ids=1001,100000,
+          ?api=kraken&call=balance (POST signé sur l'appareil), ?api=kraken&call=ticker&pairs=XBTUSD,ETHUSD,
+          ?api=evm&call=balances&address=0x…  (soldes d'une adresse publique sur tous les réseaux EVM)
       Seuls les appels déclarés passent. En-têtes de clés transmis tels quels : ni stockés, ni journalisés, ni mis en cache.
       Ajouter un service = une entrée dans LINKED_APIS (et le module correspondant dans l'appli).
+      Secret du worker (Cloudflare → Settings → Variables and Secrets) : ANKR_KEY, clé gratuite de rpc.ankr.com
+      pour ?api=evm. Sans elle, la route répond 501 et l'appli lit les réseaux un par un (RPC publics).
 
    La récupération crumb/cookie (cache 5 min) est factorisée dans getCrumb()
    et partagée par les trois routes. Les v8 chart et v1 search n'ont pas besoin
@@ -40,19 +44,71 @@ const LINKED_APIS = {
       },
     },
   },
+  // Kraken : la clé privée ne vient JAMAIS ici. L'appli signe la demande sur l'appareil (API-Sign) ;
+  // le corps se limite au nonce signé, rien d'autre n'est relayé. Permission « Query Funds » suffisante.
+  kraken: {
+    base: 'https://api.kraken.com',
+    headers: ['api-key', 'api-sign'],
+    calls: {
+      balance: { method: 'POST', path: () => '/0/private/BalanceEx', body: b => /^nonce=\d{1,20}$/.test(b) },
+      ticker: url => {
+        const pairs = (url.searchParams.get('pairs') || '').split(',').filter(x => /^[A-Z0-9]{4,20}$/.test(x)).slice(0, 60);
+        return pairs.length ? '/0/public/Ticker?pair=' + pairs.join(',') : null;
+      },
+    },
+  },
+  // Adresse publique 0x… : soldes natifs et jetons (liste blanche) sur tous les réseaux EVM, en un appel (Ankr Advanced API)
+  evm: {
+    base: env => env && env.ANKR_KEY ? 'https://rpc.ankr.com/multichain/' + env.ANKR_KEY : null,
+    headers: [],
+    calls: {
+      balances: {
+        method: 'POST', fixedBody: true, path: () => '',
+        json: url => {
+          const a = url.searchParams.get('address') || '';
+          return /^0x[0-9a-fA-F]{40}$/.test(a)
+            ? { jsonrpc: '2.0', id: 1, method: 'ankr_getAccountBalance', params: { walletAddress: a, onlyWhitelisted: true, nativeFirst: true, pageSize: 200 } }
+            : null;
+        },
+      },
+    },
+  },
 };
 const LINKED_HEADERS = [...new Set(Object.values(LINKED_APIS).flatMap(a => a.headers))];
-const LINKED_CORS = { ...CORS, 'Access-Control-Allow-Headers': LINKED_HEADERS.join(', '), 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Expose-Headers': 'Retry-After', 'Cache-Control': 'no-store' };
+const LINKED_CORS = { ...CORS, 'Access-Control-Allow-Headers': [...LINKED_HEADERS, 'content-type'].join(', '), 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Expose-Headers': 'Retry-After', 'Cache-Control': 'no-store' };
+const _linkedBad = (msg, status = 400) => new Response(JSON.stringify({ error: msg }), { status, headers: LINKED_CORS });
 
-async function linkedRoute(req, url) {
+// Un appel est soit une fonction url → chemin (GET), soit { method: 'POST', path(url), body(texte) → bool } (corps de
+// l'appli relayé s'il est conforme), soit { method: 'POST', fixedBody, json(url) → objet } (corps construit ici).
+async function linkedRoute(req, url, env) {
   const api = LINKED_APIS[url.searchParams.get('api')];
   const call = api && Object.prototype.hasOwnProperty.call(api.calls, url.searchParams.get('call')) && api.calls[url.searchParams.get('call')];
-  const path = call && call(url);
-  if (!path) return new Response(JSON.stringify({ error: 'api/call inconnu ou paramètres invalides' }), { status: 400, headers: LINKED_CORS });
+  if (!call) return _linkedBad('api/call inconnu ou paramètres invalides');
+  const base = typeof api.base === 'function' ? api.base(env) : api.base;
+  if (!base) return _linkedBad('service non configuré sur ce proxy', 501);
   const h = {};
   for (const k of api.headers) { const v = req.headers.get(k); if (v) h[k] = v; }
+  const init = { headers: h };
+  let path;
+  if (typeof call === 'function') {
+    path = call(url);
+  } else {
+    if (!call.fixedBody && req.method !== 'POST') return _linkedBad('POST attendu', 405);
+    path = call.path(url);
+    if (call.fixedBody) {
+      const body = call.json(url);
+      if (!body) return _linkedBad('paramètres invalides');
+      init.body = JSON.stringify(body); h['Content-Type'] = 'application/json';
+    } else {
+      const body = await req.text();
+      if (!call.body(body)) return _linkedBad('corps refusé');
+      init.body = body; h['Content-Type'] = 'application/x-www-form-urlencoded';
+    }
+    init.method = 'POST';
+  }
+  if (path == null) return _linkedBad('api/call inconnu ou paramètres invalides');
   try {
-    const r = await fetch(api.base + path, { headers: h });
+    const r = await fetch(base + path, init);
     const out = { ...LINKED_CORS }; const ra = r.headers.get('Retry-After'); if (ra) out['Retry-After'] = ra;
     return new Response(await r.text(), { status: r.status, headers: out });
   } catch (e) {
@@ -77,12 +133,12 @@ async function getCrumb(forceRefresh) {
 }
 
 const routes = {   // exporté plus bas, derrière le contrôle des origines
-  async fetch(req) {
+  async fetch(req, env) {
     const url = new URL(req.url);
 
     // ── ROUTE COMPTES LIÉS : pré-vol CORS des en-têtes de clés, puis appel ──
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LINKED_CORS });
-    if (url.searchParams.has('api')) return linkedRoute(req, url);
+    if (url.searchParams.has('api')) return linkedRoute(req, url, env);
 
     // ── ROUTE HISTORIQUE (v8 chart) ──
     const chart = url.searchParams.get('chart');
