@@ -8,7 +8,7 @@ import { parseHTML, El } from '../helpers/mini-dom.js';
 
 const flush = () => new Promise(r => setTimeout(r, 0));
 const STORE = { STORE_ACCOUNTS: 'acc', STORE_ACCOUNTS_DEMO: 'acc-demo', STORE_ACCOUNTS_REAL: 'acc-real', STORE_DCA_DEMO: 'dca-demo', STORE_DCA_REAL: 'dca-real',
-  STORE_ORDERS_LEGACY: 'ord-legacy', STORE_ALERTS_LEGACY: 'alert-legacy', STORE_IMMO_LEGACY: 'immo-legacy', STORE_PRICES: 'prices', STORE_WEALTH: 'wealth' };
+  STORE_LEGACY: 'acc-legacy', STORE_ORDERS_LEGACY: 'ord-legacy', STORE_ALERTS_LEGACY: 'alert-legacy', STORE_IMMO_LEGACY: 'immo-legacy', STORE_PRICES: 'prices', STORE_WEALTH: 'wealth' };
 const THEMES = [{ key: 'auto', label: 'Auto', swatch: ['#111', '#222'] }, { key: 'sable', label: 'Sable', swatch: ['#333', '#444'] }];
 
 function make({ S: s = {}, bioOk = false, crypto = true, armed = false, due = false, prices = null, fxAt = 0, storage = {}, caches, clipboard, bgLog } = {}) {
@@ -32,6 +32,7 @@ function make({ S: s = {}, bioOk = false, crypto = true, armed = false, due = fa
     S, ...fm, ...STORE, SCREEN_BIND: {}, navLabel: k => 'Lbl:' + k, THEMES, APP_VERSION: '9.9.9', CACHE_NAME: 'patrimoine-v9', FX_RATES: { EUR: 1, USD: 1.08, GBP: 1.16, CHF: 1.05, JPY: 163 }, _fxUpdatedAt: fxAt, LOCK_LEN: 6, _bioOk: bioOk,
     document, localStorage, window: { __bgLog: bgLog ?? [] }, navigator: { clipboard }, caches, location: { reload: rec('location.reload') },
     toast: rec('toast'), back: rec('back'), renderScreen: rec('renderScreen'), renderNav: rec('renderNav'), refreshMain: rec('refreshMain'), saveData: rec('saveData'), saveSettings: rec('saveSettings'),
+    activeAccountsRecord: () => ({ accounts: S.accounts, user: S.user, watchlist: S.watchlist, targets: S.targets, isDemo: S.isDemo, lastDcaBooking: S.lastDcaBooking }),
     saveAccounts: rec('saveAccounts'), openConfirm: (msg, cb) => confirms.push({ msg, cb }),
     backupDue: vi.fn(() => due), backupAgeLabel: () => 'Dernière sauvegarde : hier', loadPrices: () => prices, cryptoOk: () => crypto, lockArmed: () => armed,
     genDemo: vi.fn(() => [{ id: 'demo1', holdings: [] }]), genDemoWatchlist: () => [{ ticker: 'DEMO' }], accTotal: a => 100 + (a.id === 'real1' ? 1 : 0), loadDca: rec('loadDca'),
@@ -320,11 +321,29 @@ describe('écran Réglages : binding général', () => {
 });
 
 describe('écran Réglages : démo / réel', () => {
-  const realData = { accounts: [{ id: 'real1', holdings: [] }], watchlist: [{ ticker: 'R' }], targets: { Action: 1 }, user: { name: 'Réel' } };
+  it('propose le secours si le portefeuille actif reste en attente', () => {
+    const t = make({ S: { accountsSavePending: true } }).mount();
+    t.g.saveAccounts.mockReturnValue(false);
+    t.q('#js-demo-tog').click();
+    expect(t.names()).toContain('runBackup');
+    expect(t.names()).not.toContain('ls.set');
+    expect(t.S.isDemo).toBe(false);
+  });
+  it('garde le mode et les comptes si le nouveau portefeuille ne peut être écrit', () => {
+    const t = make({ S: { lastDcaBooking: 'achat-réel' } }).mount(), before = t.S.accounts;
+    t.g.saveAccounts.mockReturnValue(false);
+    t.q('#js-demo-tog').click();
+    expect(t.S.accounts).toBe(before);
+    expect(t.S.lastDcaBooking).toBe('achat-réel');
+    expect(t.S.isDemo).toBe(false);
+    expect(t.names()).not.toContain('loadDca');
+  });
+  const realData = { accounts: [{ id: 'real1', holdings: [] }], watchlist: [{ ticker: 'R' }], targets: { Action: 1 }, user: { name: 'Réel' }, lastDcaBooking: 'achat-réel' };
   it('démo → réel : slot démo sauvegardé, slot réel chargé (comptes, suivi, objectifs, profil), soldes recalculés', () => {
     const t = make({ S: { isDemo: true, accounts: [{ id: 'd' }] }, storage: { acc: '{"demo":1}', 'acc-real': JSON.stringify(realData) } }).mount();
     t.q('#js-demo-tog').click();
     expect(t.store.get('acc-demo')).toBe('{"demo":1}');
+    expect(t.S.lastDcaBooking).toBe('achat-réel');
     expect(t.S).toMatchObject({ isDemo: false, user: { name: 'Réel' }, targets: { Action: 1 } });
     expect(t.S.accounts.map(a => [a.id, a.value])).toEqual([['real1', 101]]);
     expect(t.S.watchlist).toEqual([{ ticker: 'R' }]);
@@ -383,7 +402,7 @@ describe('écran Réglages : démo / réel', () => {
 });
 
 describe('écran Réglages : réinitialiser toutes les données', () => {
-  const KEYS = ['acc', 'acc-demo', 'acc-real', 'dca-demo', 'dca-real', 'ord-legacy', 'alert-legacy', 'immo-legacy', 'prices', 'wealth'];
+  const KEYS = ['acc', 'acc-demo', 'acc-real', 'acc-legacy', 'dca-demo', 'dca-real', 'ord-legacy', 'alert-legacy', 'immo-legacy', 'prices', 'wealth'];
   it('rien n est supprimé avant la confirmation ; message qui précise que les réglages sont conservés', () => {
     const t = make({ storage: Object.fromEntries([...KEYS, 'reglage'].map(k => [k, '1'])) }).mount();
     t.q('#js-reset-all').click();

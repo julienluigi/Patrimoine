@@ -324,30 +324,40 @@ const MOVES_PAGE = 15;
 let _movesAll = false;
 
 function getAccountMoves(acc) {
+  const mv = collectAccountMoves(acc);
+  mv.sort((a,b) => b.date.localeCompare(a.date));
+  for (const m of mv) m.detail = moveDetail(m);
+  if (!S.search) return mv;
+  const q = S.search.toLowerCase();
+  return mv.filter(m => (m.label||'').toLowerCase().includes(q)
+                     || (m.ticker||'').toLowerCase().includes(q)
+                     || (m.detail||'').toLowerCase().includes(q));
+}
+
+function moveDetail(m) {
+  return m.tx ? `${m.tx.qty} × ${fmtNative(m.tx.price, m.ccy)}` : m.detail;
+}
+
+function collectAccountMoves(acc) {
   const mv = [];
   (acc.holdings||[]).forEach(h => {
     (h.transactions||[]).forEach((tx, idx) => {
       mv.push({
         date: tx.date, kind: tx.type, holdId: h.id, txIdx: idx,
         label: h.name || h.ticker, ticker: h.ticker,
-        detail: `${tx.qty} × ${fmtNative(tx.price, h.currency||'EUR')}`,
+        tx,
         amount: (+tx.qty||0)*(+tx.price||0), ccy: h.currency||'EUR',
       });
     });
   });
-  (acc.cashflows||[]).forEach(c => {
+  (acc.cashflows||[]).forEach((c, cashflowIndex) => {
     mv.push({
-      date: c.date, kind: c.type, cfId: c.id,
+      date: c.date, kind: c.type, cashflow: c, cashflowIndex,
       label: c.type==='WIT' ? 'Retrait' : c.type==='INT' ? 'Intérêts' : isSavingsAccount(acc) ? 'Versement' : 'Apport',
       detail: c.note || '', amount: +c.amount||0, ccy: PU.cfCcy(acc, c),
     });
   });
-  mv.sort((a,b) => b.date.localeCompare(a.date)); // du plus récent au plus ancien
-  if (!S.search) return mv;
-  const q = S.search.toLowerCase();
-  return mv.filter(m => (m.label||'').toLowerCase().includes(q)
-                     || (m.ticker||'').toLowerCase().includes(q)
-                     || (m.detail||'').toLowerCase().includes(q));
+  return mv;
 }
 
 const MOVE_STYLE = {
@@ -372,9 +382,9 @@ function renderMovesHTML(acc) {
   }
   const shown=_movesAll?all:all.slice(0,MOVES_PAGE);
   el.innerHTML=`<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin:0 20px;overflow:hidden">`+
-    shown.map(m=>{
+    shown.map((m, index)=>{
       const st=MOVE_STYLE[m.kind]||MOVE_STYLE.BUY;
-      const nav=m.holdId?`data-mvhold="${esc(m.holdId)}"`:`data-mvcf="1"`;
+      const nav=m.holdId?`data-mvhold="${esc(m.holdId)}"`:`data-mvcf="${index}"`;
       return `<div class="tx-item tap" ${nav} style="cursor:pointer">
         <div class="tx-dot ${st.cls}">${st.dot}</div>
         <div class="flex1 col gap4" style="min-width:0">
@@ -395,7 +405,7 @@ function renderMovesHTML(acc) {
   el.querySelectorAll('[data-mvhold]').forEach(r=>r.addEventListener('click',()=>{
     S.holdingId=r.dataset.mvhold; go('stock');
   }));
-  el.querySelectorAll('[data-mvcf]').forEach(r=>r.addEventListener('click',()=>openCfModal(acc.id)));
+  el.querySelectorAll('[data-mvcf]').forEach(r=>r.addEventListener('click',()=>openCfModal(acc.id, shown[r.dataset.mvcf].cashflow)));
   el.querySelector('#js-moves-more')?.addEventListener('click',()=>{
     _movesAll=!_movesAll;
     renderMovesHTML(acc);

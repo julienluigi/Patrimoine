@@ -12,7 +12,7 @@ let _walletCreate = null;   // { name, bank } : fenêtre ouverte pour CRÉER un 
 
 // Carte « Adresses publiques » de l'écran du compte (comptes crypto uniquement)
 function walletCardHTML(acc) {
-  if (!walletEnabled(acc) || acc.observer) return '';
+  if (!walletEnabled(acc) || acc.observer || acc.sync) return '';   // compte relié à une plateforme (Kraken…) : pas d'adresse
   const ws = acc.wallets || [];
   // Compte qui contient déjà des positions saisies à la main (ex. une plateforme) : pas de mélange avec une adresse
   if (!ws.length && walletManualHoldings(acc)) return '';
@@ -28,7 +28,7 @@ function walletCardHTML(acc) {
       <span style="width:18px;text-align:center;font-weight:800">${WALLET_CHAINS[w.chain]?.icon || '?'}</span>
       <a href="${esc(WALLET_CHAINS[w.chain]?.explorer(w.address) || '#')}" target="_blank" rel="noopener" style="flex:1;min-width:0;color:var(--text);text-decoration:none;font-weight:600">${esc(WALLET_CHAINS[w.chain]?.label || w.chain)} · <span class="t-num" style="color:var(--text2)">${esc(walletShort(w.address))}</span></a>
       <span class="tap" data-wal-del="${i}" style="color:var(--text3);cursor:pointer;font-size:12px">Retirer</span></div>
-      ${w.chain === 'evm' ? `<div class="t-sm" style="margin:-2px 0 4px 26px">${(w.found || []).length ? 'Trouvée sur ' + w.found.map(n => WALLET_EVM_NETS[n]?.label || n).join(', ') : 'Aucun solde sur les réseaux lus'}</div>` : ''}`).join('')}
+      ${w.chain === 'evm' ? `<div class="t-sm" style="margin:-2px 0 4px 26px">${(w.found || []).length ? 'Trouvée sur ' + w.found.map(walletNetLabel).join(', ') : 'Aucun solde sur les réseaux lus'}</div>` : ''}`).join('')}
     <div class="t-sm" id="js-wal-status" style="margin-top:4px">${status}</div>
     <div class="t-sm" style="margin-top:4px;color:var(--text3)">Les quantités suivent la blockchain : un mouvement saisi à la main sur ces actifs est corrigé à la lecture suivante.</div>
     <div class="tap" id="js-wal-add" style="margin-top:8px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer">＋ Ajouter une adresse</div>
@@ -68,39 +68,82 @@ function _walletSheetInit() {
   document.getElementById('wal-close').addEventListener('click', closeWalletSheet);
   document.getElementById('wal-bg').addEventListener('click', closeWalletSheet);
   document.getElementById('wal-submit').addEventListener('click', submitWalletSheet);
+  // Adresse ou blockchain changée après la lecture : l'aperçu ne vaut plus
+  const reset = () => { if (_walletPreview) { _walletPreview = null; _walletPreviewRender(); } };
+  addr.addEventListener('input', reset);
+  document.getElementById('wal-chain').addEventListener('change', reset);
+  // « ‹ Autre source » : retour au choix de la source (confirmation si une adresse a été saisie)
+  document.getElementById('wal-back')?.addEventListener('click', () => {
+    const go = () => {
+      const c = _walletCreate; if (!c) return;
+      const parents = c.parents, replaceId = c.replaceId;
+      closeWalletSheet({ keepParents: true });
+      if (typeof openLinkedSheet === 'function') openLinkedSheet({ parents, replaceId });
+    };
+    if (typeof dirtyGuard === 'function' && dirtyGuard(go)) return;
+    go();
+  });
 }
 if (typeof registerModal === 'function') registerModal('wal-sheet', closeWalletSheet);
 function _walletHint() { document.getElementById('wal-evm-hint')?.classList.toggle('hidden', !walletIsEvm(document.getElementById('wal-chain').value)); }
-// openWalletSheet(idDuCompte) : ajouter une adresse à un compte ; openWalletSheet(null, { name, bank }) : créer un compte crypto
-// à partir d'une adresse (création de compte → « Mise à jour automatique » → « Adresse crypto »).
+// openWalletSheet(idDuCompte) : ajouter une adresse à un compte.
+// openWalletSheet(null, { name, bank, parents, replaceId }) : créer un compte à partir d'une adresse (choix de la source →
+// « Adresse publique »). Deux temps : « Lire l'adresse » montre ce qui a été trouvé (réseau par réseau), puis « Créer le compte ».
+// parents : fenêtres masquées le temps de la saisie (fiche de création de compte), rendues à la fermeture sans création.
+// replaceId : compte saisi à la main remplacé par ce compte (il passe en observateur une fois le nouveau créé).
+let _walletPreview = null;   // hors sauvegarde : compte lu, en attente de « Créer le compte »
 function openWalletSheet(accId, create) {
   _walletSheetInit();
   _walletAccId = accId || null;
-  _walletCreate = accId ? null : { name: (create && create.name) || '', bank: (create && create.bank) || '' };
+  _walletCreate = accId ? null : { name: (create && create.name) || '', bank: (create && create.bank) || '', parents: (create && create.parents) || [], replaceId: (create && create.replaceId) || null, back: !!(create && create.back) };
+  _walletPreview = null;
   document.getElementById('wal-addr').value = '';
   document.getElementById('wal-chain').value = 'btc';
   document.getElementById('wal-err').textContent = '';
   document.getElementById('wal-name-row').classList.toggle('hidden', !_walletCreate);
   document.getElementById('wal-name').value = _walletCreate ? _walletCreate.name : '';
-  document.getElementById('wal-submit').textContent = _walletCreate ? 'Créer le compte et lire les soldes' : 'Ajouter et lire les soldes';
-  document.getElementById('wal-submit').disabled = false;
+  document.getElementById('wal-back')?.classList.toggle('hidden', !(_walletCreate && _walletCreate.back));
+  _walletPreviewRender();
   _walletHint();
   document.getElementById('wal-bg').classList.add('show');
   document.getElementById('wal-sheet').classList.add('show');
 }
-function closeWalletSheet() {
-  _walletCreate = null;
+function closeWalletSheet(opts) {
+  const parents = (_walletCreate && _walletCreate.parents) || [];
+  _walletCreate = null; _walletPreview = null;
   document.getElementById('wal-bg')?.classList.remove('show');
   document.getElementById('wal-sheet')?.classList.remove('show');
+  if (!(opts && opts.keepParents)) parents.forEach(el => el.classList.add('show'));   // la fiche de création revient telle quelle
+}
+// Aperçu : réseaux trouvés et total, puis bouton « Créer le compte · total »
+function _walletPreviewRender() {
+  const box = document.getElementById('wal-preview'), btn = document.getElementById('wal-submit');
+  if (!btn) return;
+  btn.disabled = false;
+  if (!_walletCreate) { box?.classList.add('hidden'); btn.textContent = 'Ajouter et lire les soldes'; return; }
+  const p = _walletPreview;
+  if (box) {
+    box.classList.toggle('hidden', !p);
+    if (p) {
+      const usd = v => typeof maskedNative === 'function' ? maskedNative(v, 'USD') : v.toFixed(2) + ' $';
+      const nets = p.byNet || [];
+      const evm = walletIsEvm(p.chain);
+      box.innerHTML = `<div class="wal-pv-head"><b>${nets.length ? (evm ? `Trouvée sur ${nets.length} réseau${nets.length > 1 ? 'x' : ''}` : 'Soldes lus') : 'Adresse lue : aucun solde pour l\'instant'}</b><b class="t-num">${usd(p.total)}</b></div>`
+        + nets.slice(0, 8).map(n => `<div class="wal-pv-row"><span><b>${esc(n.label)}</b><br><span class="t-sm">${esc(n.symbols.slice(0, 4).join(' · '))}</span></span><b class="t-num">${usd(n.usd)}</b></div>`).join('')
+        + (evm ? `<div class="t-sm wal-pv-foot">${p.multi ? 'Lue sur une trentaine de réseaux EVM.' : 'Lue sur Ethereum, Arbitrum, Base, Optimism, Polygon et BNB Chain.'} Jetons de moins de 1 $ ignorés.</div>` : '');
+    }
+  }
+  btn.textContent = p ? 'Créer le compte · ' + (S.privacy ? '● ● ●' : typeof fmtNative === 'function' ? fmtNative(p.total, 'USD') : p.total.toFixed(2) + ' $') : 'Lire l\'adresse';
 }
 async function submitWalletSheet() {
   const btn = document.getElementById('wal-submit'), errEl = document.getElementById('wal-err');
-  // Création : compte provisoire, ajouté à la liste seulement si l'adresse est lue (fermer = aucun compte créé)
+  if (btn.disabled) return;
+  if (_walletCreate && _walletPreview) return walletCreateFromPreview();
+  // Création : compte provisoire, ajouté à la liste seulement à la confirmation (fermer = aucun compte créé)
   const acc = _walletCreate
-    ? { id: 'acc_' + Date.now().toString(36), name: document.getElementById('wal-name').value.trim() || _walletCreate.name || 'Portefeuille crypto',
-        type: WALLET_ACC_TYPE, bank: _walletCreate.bank || 'Portefeuille personnel', currency: 'USD', value: 0, change1d: 0, holdings: [], cashflows: [], observer: false }
+    ? { id: 'acc_' + Date.now().toString(36), name: '', type: WALLET_ACC_TYPE, bank: _walletCreate.bank || 'Portefeuille personnel', currency: 'USD', value: 0, change1d: 0, holdings: [], cashflows: [], observer: false }
     : S.accounts.find(a => a.id === _walletAccId);
-  if (!acc || btn.disabled) return;
+  if (!acc) return;
   const address = document.getElementById('wal-addr').value.trim(), chain = document.getElementById('wal-chain').value;
   if (!_walletCreate && !(acc.wallets || []).length && walletManualHoldings(acc)) { errEl.textContent = 'Ce compte contient des positions saisies à la main : crée plutôt un compte dédié à cette adresse.'; return; }
   const err = walletAddressError(address, chain);
@@ -112,22 +155,42 @@ async function submitWalletSheet() {
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Lecture des soldes…';
   acc.wallets = [...(acc.wallets || []), { chain, address }];
+  const sheetOpen = () => document.getElementById('wal-sheet')?.classList.contains('show');
   const r = await walletSyncAccount(acc);
   btn.disabled = false; btn.textContent = label;
+  if (!sheetOpen()) { if (!_walletCreate) acc.wallets = acc.wallets.filter(w => !(w.chain === chain && w.address === address)); return; }   // fenêtre fermée pendant la lecture : rien n'est ajouté
   if (!r.ok) {   // adresse non lue : on ne l'ajoute pas (l'utilisateur peut réessayer)
     acc.wallets = acc.wallets.slice(0, -1);
     errEl.textContent = 'Lecture impossible : ' + (r.error || 'erreur inconnue');
     return;
   }
-  const created = !!_walletCreate;
-  if (created) S.accounts.push(acc);
+  if (_walletCreate) {   // création : on montre d'abord ce qui a été lu
+    const total = (r.byNet || []).reduce((t, n) => t + n.usd, 0);
+    _walletPreview = { acc, r, chain, total, byNet: r.byNet, multi: !!r.multi };
+    _walletPreviewRender();
+    return;
+  }
   closeWalletSheet();
   refreshMain();
-  if (created) S.accountId = acc.id;   // le nouveau compte s'affiche
   if (S.screen === 'account') renderScreen('account');
-  else if (created && typeof go === 'function') go('account');
-  const msg = (created ? `Compte « ${acc.name} » créé · ` : '') + (r.added ? `${r.added} actif${r.added > 1 ? 's' : ''} ajouté${r.added > 1 ? 's' : ''} depuis l'adresse ✓` : 'adresse ajoutée ✓ (solde nul pour l\'instant)');
-  toast(msg.charAt(0).toUpperCase() + msg.slice(1));
+  toast(r.added ? `${r.added} actif${r.added > 1 ? 's' : ''} ajouté${r.added > 1 ? 's' : ''} depuis l'adresse ✓` : 'Adresse ajoutée ✓ (solde nul pour l\'instant)');
+}
+// Deuxième temps de la création : le compte lu est ajouté (et remplace éventuellement un compte saisi à la main)
+function walletCreateFromPreview() {
+  const p = _walletPreview, c = _walletCreate; if (!p || !c) return;
+  const acc = p.acc;
+  acc.name = document.getElementById('wal-name').value.trim() || c.name || 'Portefeuille crypto';
+  const old = c.replaceId && S.accounts.find(a => a.id === c.replaceId);
+  if (old) { S.accounts.splice(S.accounts.indexOf(old) + 1, 0, acc); old.observer = true; } else S.accounts.push(acc);
+  if (typeof saveData === 'function') saveData();
+  const hadAccForm = c.parents.some(el => el.id === 'acc-modal-sheet');
+  closeWalletSheet({ keepParents: true });
+  if (hadAccForm && typeof closeAccModal === 'function') closeAccModal();   // la fiche de création se ferme (le compte existe)
+  refreshMain();
+  S.accountId = acc.id;
+  if (typeof go === 'function') go('account');
+  toast(old ? `Compte « ${acc.name} » créé · « ${old.name} » passe en observateur` : `Compte « ${acc.name} » créé ✓`);
+  if (old && typeof linkedReplaceHint === 'function') linkedReplaceHint(old);
 }
 
 // ── Synchronisation ──

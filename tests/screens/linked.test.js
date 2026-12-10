@@ -35,9 +35,10 @@ describe('compte lié : écran', () => {
 describe('compte lié : saisie de la clé', () => {
   it('l utilisateur est prévenu que la clé passe par le proxy des cours, sans y être gardée', async () => {
     const { readFileSync } = await import('node:fs');
-    const html = readFileSync('mon-patrimoine.html', 'utf8');
-    const sheet = html.slice(html.indexOf('id="ls-key"'), html.indexOf('id="ls-ok"'));
-    expect(sheet).toContain('passe par le proxy des cours');
-    expect(sheet).toContain('sans la garder');
+    // texte par défaut de la fenêtre (js/screens/linked.js) et texte d'eToro ; Kraken : la clé privée ne quitte pas l'appareil
+    const screen = readFileSync('js/screens/linked.js', 'utf8'), etoro = readFileSync('js/services/etoro.js', 'utf8'), kraken = readFileSync('js/services/kraken.js', 'utf8');
+    expect(screen).toContain("Ta clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder");
+    expect(etoro).toContain('le proxy des cours la transmet à eToro sans la garder');
+    expect(kraken).toContain('La clé privée ne quitte jamais ton téléphone');
   });
 });

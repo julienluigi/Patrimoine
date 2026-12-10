@@ -66,6 +66,30 @@ function make({ storage = fakeStorage({ 'patrimoine-accounts': '{"accounts":[{"i
 const abort = () => Object.assign(new Error('annulé'), { name: 'AbortError' });
 const readBlob = async blob => blob.text();
 
+it('exporte le mouvement encore en mémoire après un refus du stockage', async () => {
+  const storage = fakeStorage({ 'patrimoine-accounts': '{"accounts":[]}', 'patrimoine-immo-real': '[]' });
+  let file;
+  const t = make({ storage, navigatorOverrides: { share: async data => { [file] = data.files; } },
+    extra: { STORE_ACCOUNTS: 'patrimoine-accounts', activeAccountsRecord: () => api.activeAccountsRecord() } });
+  const api = loadClassic('js/core/storage.js', {
+    globals: { S: t.S, localStorage: storage, toast: t.toast }, exports: ['saveAccounts', 'activeAccountsRecord'],
+  });
+  t.S.accounts = [{ id: 'a', cashflows: [{ id: 'virement', amount: 25 }] }];
+  storage.setItem.mockImplementationOnce(() => { throw new Error('quota'); });
+  expect(api.saveAccounts()).toBe(false);
+  t.runBackup();
+  expect(t.els['bk-age'].textContent).toContain('secours');
+  storage.setItem.mockImplementationOnce(() => { throw new Error('quota'); }); // date de sauvegarde
+  expect(await t.backupTo('share')).toBe(true);
+  const { data } = JSON.parse(await file.text());
+  expect(JSON.parse(data['patrimoine-accounts']).accounts).toEqual(t.S.accounts);
+  expect(data['patrimoine-immo-real']).toBe('[]');
+  expect(storage.getItem('patrimoine-accounts')).toBe('{"accounts":[]}');
+  expect(t.S.accountsSavePending).toBe(true);
+  expect(api.saveAccounts()).toBe(true);
+  expect(t.S.accountsSavePending).toBe(false);
+});
+
 afterEach(() => { vi.useRealTimers(); });
 
 // ═══════════════════════════════════════════════
@@ -212,6 +236,7 @@ describe('restoreBackupFromFile : restauration depuis un fichier', () => {
     const t = make();
     t.restoreBackupFromFile(asFile(goodFile()));
     await vi.waitFor(() => expect(t.openConfirm).toHaveBeenCalled());
+    expect(t.hold.msg).toContain('Mode démo : 1 compte.');
     expect(t.storage.dump()['patrimoine-accounts']).toContain('ancien');
     expect(t.location.reload).not.toHaveBeenCalled();
   });
@@ -225,6 +250,8 @@ describe('restoreBackupFromFile : restauration depuis un fichier', () => {
 
   it.each([
     ['pas du json', 'Fichier illisible'],
+    [goodFile({ data: { 'patrimoine-accounts-real': '[null]' } }), 'patrimoine-accounts-real'],
+    [goodFile({ data: { 'patrimoine-accounts': '{"accounts":[],"isDemo":"true"}' } }), 'patrimoine-accounts'],
     ['{"foo":1}', 'pas une sauvegarde de Mon patrimoine'],
     [JSON.stringify({ app: 'mon-patrimoine', format: 9, data: { 'patrimoine-x': '1' } }), 'plus récente'],
   ])('fichier inutilisable (%#) : message clair, aucune confirmation, données intactes', async (content, message) => {
@@ -246,9 +273,11 @@ describe('restoreBackupFromFile : restauration depuis un fichier', () => {
     const t = make();
     t.restoreBackupFromFile(asFile(goodFile()));
     await vi.waitFor(() => expect(t.hold.confirm).toBeTypeOf('function'));
+    const before = t.storage.dump();
     t.storage.setItem.mockImplementation(() => { throw new Error('quota'); });
     vi.useFakeTimers();
     t.hold.confirm();
+    expect(t.storage.dump()).toEqual(before);
     expect(t.toast).toHaveBeenCalledWith('Restauration impossible : quota');
     vi.advanceTimersByTime(2000);
     expect(t.location.reload).not.toHaveBeenCalled();
@@ -270,14 +299,30 @@ describe('restoreBackupFromFile : restauration depuis un fichier', () => {
     t.restoreBackupFromFile(asFile(goodFile({ data: {
       'patrimoine-accounts': '{"accounts":[{"id":"a1"},{"id":"a2"}]}',
       'patrimoine-accounts-demo': '[{"id":"d1"}]',
-      'patrimoine-accounts-real': 'illisible',
+      'patrimoine-accounts-real': '{}',
     } })));
     await vi.waitFor(() => expect(t.hold.confirm).toBeTypeOf('function'));
+    expect(t.hold.msg).toContain('Mode réel : 0 compte. Mode démo : 2 comptes.');
     vi.useFakeTimers();
     t.hold.confirm();
     expect(linkedKeysPrune).toHaveBeenCalledTimes(1);
     expect(linkedKeysPrune.mock.calls[0][0].sort()).toEqual(['a1', 'a2', 'd1']);
     expect(linkedKeysPrune.mock.calls[0][1]).toBe(t.storage);
+  });
+
+  it.each([
+    [{ 'patrimoine-accounts': '{"accounts":[{},{}],"isDemo":true}', 'patrimoine-accounts-real': '[]' }, 0, 2],
+    [{ 'patrimoine-accounts-real': '[{}]', 'patrimoine-accounts-demo': '[{},{}]' }, 1, 2],
+    [{ 'patrimoine-data': '{"theme":"dark"}', 'patrimoine-accounts-demo': '[{},{}]' }, 0, 2],
+    [{ 'patrimoine-accounts': '[{}]' }, 1, 0],
+    [{ 'patrimoine-data': '{"accounts":[{}]}' }, 0, 1],
+    [{ 'patrimoine-accounts': '{"accounts":[],"isDemo":false}', 'patrimoine-data': '{"accounts":[{},{}],"isDemo":true}', 'patrimoine-accounts-real': '[{}]' }, 0, 0],
+  ])('compte chaque mode une fois, même pour les anciens fichiers (%#)', async (data, real, demo) => {
+    const t = make();
+    t.restoreBackupFromFile(asFile(goodFile({ data })));
+    await vi.waitFor(() => expect(t.openConfirm).toHaveBeenCalled());
+    expect(t.hold.msg).toContain(`Mode réel : ${real} compte`);
+    expect(t.hold.msg).toContain(`Mode démo : ${demo} compte`);
   });
 
   it('un nettoyage qui échoue ne fait pas échouer la restauration', async () => {

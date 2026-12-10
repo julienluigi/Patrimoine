@@ -2,34 +2,14 @@
 // La clé doit correspondre à APP_VERSION (mon-patrimoine.js). Sans entrée pour la version courante, aucun popup.
 
 const CHANGELOG = {
-  '1.11.169': [
-    { type:'new', text:"Immobilier : crédit « à paliers » (la mensualité change en cours de prêt). Saisis les premiers paliers, le dernier est calculé." },
+  '1.11.170': [
+    { type:'new', text:"Comptes automatiques : relie un compte à eToro, à Kraken ou à une adresse publique (Bitcoin, Ethereum et tous les réseaux EVM, Solana) dès sa création, avec un aperçu de ce qui a été lu avant de créer le compte." },
+    { type:'new', text:"Kraken : clé API et clé privée (lecture seule) ; la clé privée ne quitte jamais ton téléphone. Staking et Earn sont regroupés avec leur actif." },
+    { type:'new', text:"Menu d'un compte : passer un compte automatique en saisie manuelle, ou remplacer un compte saisi à la main par un compte automatique." },
   ],
-  '1.11.168': [
-    { type:'fix', text:"Accueil, « À surveiller » : en mode discret, les montants masqués s'affichent correctement." },
-  ],
-  '1.11.167': [
-    { type:'improve', text:"Synthèse : les objectifs d'allocation se replient, avec en résumé le nombre d'écarts à corriger." },
-  ],
-  '1.11.166': [
-    { type:'improve', text:"Synthèse : l'écart aux objectifs n'apparaît que si tu as fixé des objectifs ; la première saisie part de ta répartition actuelle." },
-    { type:'improve', text:"Projection : montants alignés, en k€." },
-  ],
-  '1.11.165': [
-    { type:'improve', text:"Synthèse : « Où est ton argent » plus lisible (nom et % dans les blocs, chaque montant dans la liste dessous) ; la carte Patrimoine donne la part des actifs en %." },
-    { type:'fix', text:"Balayage gauche / droite : il suit l'ordre des onglets de la barre du bas, même personnalisée." },
-  ],
-  '1.11.164': [
-    { type:'fix', text:"Synthèse : la carte Patrimoine affiche le financier, l'immobilier et les crédits en lignes, sans montant coupé." },
-  ],
-  '1.11.163': [
-    { type:'new', text:"L'onglet Analyse s'appelle maintenant Synthèse et a été refait : patrimoine (net, financier, immobilier, crédits), « Où est ton argent » en blocs par classe ou par compte, exposition par pays, secteurs ou devises, écart aux objectifs avec le montant à renforcer ou alléger." },
-    { type:'new', text:"Objectifs d'allocation : tous les types d'actifs (fonds euros, crypto, immobilier en option), modifiables directement dans la Synthèse." },
-    { type:'improve', text:"DCA : les objectifs de patrimoine passent sous la projection, dans la Synthèse." },
-    { type:'new', text:"Alertes de prix : la devise du titre est affichée, et on peut créer une alerte sur un titre qu'on ne détient pas (il est ajouté aux titres suivis)." },
-    { type:'fix', text:"Livret A et LDDS affichent les mêmes informations (taux réglementé, intérêts par an)." },
-    { type:'fix', text:"Un compte se met à jour dès qu'on modifie un titre ou un mouvement, sans devoir en sortir." },
-    { type:'fix', text:"Titres non synchronisés : choisir le vrai titre met tout de suite le cours et l'écran à jour." },
+  '1.11.137': [
+    { type:'new', text:"Comptes : regroupement au choix, par type de compte ou par établissement, avec le total de chaque groupe." },
+    { type:'improve', text:"Comptes : regroupement et « Tout replier / Tout déplier » sont des boutons en haut de l'écran, à côté de liste / grille." },
   ],
   '1.11.134': [
     { type:'new', text:"Analyse devient Synthèse : une carte « Où est ton argent » en blocs (par classe ou par compte), l'exposition par pays, secteur et devise, et l'écart à tes objectifs d'allocation avec le montant à renforcer ou alléger." },

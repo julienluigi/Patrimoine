@@ -38,10 +38,7 @@ function _csvCleanNum(s) {
 // ── Normalisation date → YYYY-MM-DD ──
 function _csvParseDate(s) {
   if (!s) return PU.dayKey(Date.now());   // jour LOCAL (toISOString = UTC : la veille juste après minuit)
-  const m = s.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})$/); // DD-MM-YYYY
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  return s;
+  return csvfDate(s);
 }
 
 // Entrée de l'import : le texte du fichier → erreur affichée, ou aperçu des mouvements détectés.
@@ -57,17 +54,17 @@ function parseCSV(text) {
 // PURE (aucune dépendance à l'écran ni à S ; lit seulement les tables ISIN_MAP / SECURITIES_DB) :
 // texte CSV → { rows, format, unknownTickers } ou { error } (message à afficher à l'utilisateur).
 function parseCsvText(text) {
-  const allLines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  const allLines = text.split(/\r?\n/).map((value, index) => ({ value, line: index + 1 })).filter(row => row.value.trim());
   if (allLines.length < 2) return { error: 'CSV vide ou invalide' };
 
   // ── Détection du délimiteur ──
-  const sample = allLines[0];
+  const sample = allLines[0].value;
   const delim = (sample.match(/;/g)||[]).length > (sample.match(/,/g)||[]).length ? ';' : ',';
   const parseLine = line => _csvParseLine(line, delim);
-  const cleanNum = _csvCleanNum, parseDate = _csvParseDate;
+  const cleanNum = _csvCleanNum;
 
   // ── Normalisation en-têtes ──
-  const rawHdrs = parseLine(allLines[0]);
+  const rawHdrs = parseLine(sample);
   const hdrs = rawHdrs.map(h =>
     h.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '')
   );
@@ -77,8 +74,13 @@ function parseCsvText(text) {
   const isDegiro = hdrs.some(h => h.includes('isin')) && hdrs.some(h => h.includes('quantit'));
   const format = isDegiro ? 'Degiro (auto-détecté)' : 'Générique';
 
-  const dataRows = allLines.slice(1).map(l => parseLine(l));
+  const dataRows = allLines.slice(1).map(({ value, line }) => ({ cells: parseLine(value), line }));
   const parsedRows = [];
+  function transactionDate(raw, line) {
+    const date = _csvParseDate(raw);
+    if (date === null) parsedRows.push({ _skip: true, line, invalidDate: raw });
+    return date;
+  }
   const unknownTickers = new Set();
 
   if (isDegiro) {
@@ -88,7 +90,7 @@ function parseCsvText(text) {
     const iQty   = col('quantit');
     const iPrice = col('cours', 'price');
 
-    dataRows.forEach(cols => {
+    dataRows.forEach(({ cells: cols, line }) => {
       const dateRaw  = cols[iDate]  || '';
       const produit  = cols[iProd]  || '';
       const isin     = (cols[iISIN] || '').trim();
@@ -97,6 +99,8 @@ function parseCsvText(text) {
 
       if (!priceRaw || qtyRaw === 0) return; // lignes de frais ou dividende cash → skip
 
+      const date = transactionDate(dateRaw, line);
+      if (date === null) return;
       const type = qtyRaw > 0 ? 'BUY' : 'SELL';
       const qty = Math.abs(qtyRaw);
 
@@ -115,7 +119,7 @@ function parseCsvText(text) {
         unknownTickers.add(ticker);
       }
 
-      parsedRows.push({ date: parseDate(dateRaw), type, ticker, name, qty, price: priceRaw });
+      parsedRows.push({ date, type, ticker, name, qty, price: priceRaw });
     });
 
   } else {
@@ -128,15 +132,17 @@ function parseCsvText(text) {
     const iQty   = col('quantity', 'quantit', 'qty');
     const iPrice = col('price', 'prix', 'cours');
 
-    dataRows.forEach(cols => {
+    dataRows.forEach(({ cells: cols, line }) => {
       const ticker = (iTick >= 0 ? cols[iTick] : '').toUpperCase().trim();
       const qty    = cleanNum(iQty >= 0 ? cols[iQty] : '');
       const price  = cleanNum(iPrice >= 0 ? cols[iPrice] : '');
       if (!ticker || !qty || !price) { parsedRows.push({ _skip: true }); return; }
+      const date = transactionDate(cols[iDate], line);
+      if (date === null) return;
       const sec = SECURITIES_DB[ticker];
       if (!sec) unknownTickers.add(ticker);
       parsedRows.push({
-        date:     parseDate(iDate >= 0 ? cols[iDate] : ''),
+        date,
         type:     ((iType >= 0 ? cols[iType] : '') || 'BUY').toUpperCase(),
         ticker,
         name:     (iName >= 0 ? cols[iName] : '') || sec?.name || ticker,
@@ -148,7 +154,7 @@ function parseCsvText(text) {
   }
 
   const valid = parsedRows.filter(r => !r._skip);
-  if (!valid.length) return { error: 'Aucun mouvement valide détecté dans ce fichier' };
+  if (!valid.length && !parsedRows.some(r => r.invalidDate)) return { error: 'Aucun mouvement valide détecté dans ce fichier' };
   return { rows: parsedRows, format, unknownTickers };
 }
 
@@ -174,6 +180,7 @@ function openFullImport(table) {
   const plan = csvfPlan(parsed, st);
   _csvFull = { plan, table };   // table : pour recalculer le plan sur l'état du moment de l'import (voir _csvApplyFull)
   const S_ = plan.stats, total = Object.values(S_).reduce((a, b) => a + b, 0);
+  document.getElementById('csv-import-btn').disabled = !total;
   const chip = (n, label, color) => n ? `<span class="csvf-chip" style="color:${color}">${n} ${label}</span>` : '';
   const list = (rows, cls, max = 30) => rows.length ? `<div class="csvf-list ${cls}">${rows.slice(0, max).map(r => `<div><b>Ligne ${r.line}</b> · ${esc(r.msg)}</div>`).join('')}${rows.length > max ? `<div>… et ${rows.length - max} autre${rows.length - max > 1 ? 's' : ''}</div>` : ''}</div>` : '';
   document.getElementById('csv-modal-title').textContent = total ? `${total} élément${total > 1 ? 's' : ''} à importer` : 'Rien à importer';
@@ -245,11 +252,50 @@ function exportCsvFull() {
 // ── CSV IMPORT MODAL ──
 let _csvPendingRows = [];
 
+// Une occurrence déjà enregistrée couvre une seule ligne du relevé.
+function csvNewRows(account, rows) {
+  const counts = new Map();
+  const key = (ticker, tx) => JSON.stringify([ticker.toUpperCase(), tx.date, tx.type, Number(tx.qty), Number(tx.price)]);
+  for (const holding of account?.holdings || []) {
+    for (const tx of holding.transactions || []) {
+      if (!holding.ticker) continue;
+      const id = key(holding.ticker, tx);
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+  }
+  return rows.filter(row => {
+    const id = key(row.ticker, row);
+    const count = counts.get(id) || 0;
+    if (!count) return true;
+    counts.set(id, count - 1);
+    return false;
+  });
+}
+
+const csvUsable = row => !row._skip && row.ticker && row.qty && row.price;
+
+function updateCsvDuplicates(resetChoice = true) {
+  const account = S.accounts.find(a => a.id === _csvAccPrev);
+  const valid = _csvPendingRows.filter(csvUsable);
+  const fresh = csvNewRows(account, valid);
+  const duplicates = valid.length - fresh.length;
+  const override = document.getElementById('csv-include-duplicates');
+  if (resetChoice || !duplicates) override.checked = false;
+  document.getElementById('csv-duplicate-choice').hidden = !duplicates;
+  const status = document.getElementById('csv-duplicate-count');
+  status.textContent = duplicates
+    ? `${duplicates} déjà en compte · ${fresh.length} à importer` : '';
+  if (override.checked) status.textContent = `${valid.length} à importer, opérations identiques comprises`;
+  document.getElementById('csv-import-btn').disabled = !fresh.length && !override.checked;
+}
+
 function openImportPreview(rows, format, unknownTickers) {
   _csvPendingRows = rows;
   _csvNewAcc = null;
   const valid = rows.filter(r => !r._skip);
-  const skipped = rows.length - valid.length;
+  const badDates = rows.filter(r => r.invalidDate);
+  const skipped = rows.length - valid.length - badDates.length;
+  document.getElementById('csv-import-btn').disabled = !valid.length;
   const buys  = valid.filter(r => r.type === 'BUY').length;
   const sells = valid.filter(r => r.type === 'SELL').length;
   const divs  = valid.filter(r => r.type === 'DIV').length;
@@ -288,9 +334,12 @@ function openImportPreview(rows, format, unknownTickers) {
     <div style="margin-bottom:14px;border-radius:10px;overflow:hidden;border:1px solid var(--border);padding:0 12px">
       ${preview}${moreLabel}
     </div>
+    ${badDates.length ? `<div class="csvf-list err">${badDates.slice(0, 30).map(r => `<div>Ligne ${r.line} · Date invalide « ${esc(r.invalidDate)} »</div>`).join('')}${badDates.length > 30 ? `<div>… et ${badDates.length - 30} de plus</div>` : ''}</div>` : ''}
     <div class="form-field" style="margin-bottom:${skipped?'6px':'14px'}">
       <div class="form-label">Compte de destination</div>
       <select class="form-input" id="csv-acc-select" style="cursor:pointer">${csvAccountOptionsHTML(S.accounts, _csvNewAcc)}</select>
+      <div id="csv-duplicate-count" role="status"></div>
+      <label id="csv-duplicate-choice" hidden><input id="csv-include-duplicates" type="checkbox"> Importer aussi les opérations identiques</label>
     </div>
     ${skipped ? `<div style="font-size:11px;color:var(--text3);margin-bottom:14px">${skipped} ligne${skipped>1?'s':''} ignorée${skipped>1?'s':''} (données incomplètes)</div>` : ''}
   `;
@@ -299,7 +348,14 @@ function openImportPreview(rows, format, unknownTickers) {
   const _csvDest = S.accounts.filter(a => !a.sync && !(a.wallets || []).length);   // jamais proposé : compte lié ou suivi par une adresse
   _csvAccPrev = (_csvDest.find(a => a.id === S.accountId) || _csvDest[0] || {}).id || '__new__';
   sel.value = _csvAccPrev;
-  sel.addEventListener('change', () => { if (sel.value === '__new__') csvCreateAccount(); else _csvAccPrev = sel.value; });
+  sel.disabled = !valid.length;
+  updateCsvDuplicates();
+  document.getElementById('csv-include-duplicates').addEventListener('change', () => updateCsvDuplicates(false));
+  sel.addEventListener('change', () => {
+    if (sel.value === '__new__') { csvCreateAccount(); return; }
+    _csvAccPrev = sel.value;
+    updateCsvDuplicates();
+  });
 
   document.getElementById('csv-modal-bg').classList.add('show');
   document.getElementById('csv-modal-sheet').classList.add('show');
@@ -328,6 +384,8 @@ function csvCreateAccount() {
     if (acc) { _csvNewAcc = acc; _csvAccPrev = acc.id; }
     sel.innerHTML = csvAccountOptionsHTML(S.accounts, _csvNewAcc);
     sel.value = (S.accounts.some(a => a.id === _csvAccPrev && !a.sync && !(a.wallets || []).length) || (_csvNewAcc && _csvNewAcc.id === _csvAccPrev)) ? _csvAccPrev : '__new__';
+    _csvAccPrev = sel.value;
+    updateCsvDuplicates();
     _csvShow(true);
   }, { draft: true });
 }
@@ -351,13 +409,14 @@ function confirmImport() {
   const targetAcc = pending || S.accounts.find(a => a.id === accIdVal);
   if (!targetAcc) { toast('Compte introuvable'); return; }
 
-  const usable = _csvPendingRows.filter(r => !r._skip && r.ticker && r.qty && r.price);
+  const usable = _csvPendingRows.filter(csvUsable);
   // Compte lié à un service (lecture seule, js/services/linked.js) : ses positions viennent de la source, pas d'un fichier
   if (targetAcc.sync) { toast('Compte synchronisé (lecture seule) : ses positions viennent de la source, pas d\'un import'); return; }
   // Règles du compte (types d'actifs, PEA européen…) : jamais bloquantes à l'import (05/12). Les titres concernés sont importés
   // et signalés dans « À surveiller » (accRuleProblems) pour être corrigés ensuite (type, pays de la position).
-  const rejected = csvRejectedTickers(targetAcc, usable, SECURITIES_DB);
-  const rows = usable;
+  const includeDuplicates = document.getElementById('csv-include-duplicates').checked;
+  const rows = includeDuplicates ? usable : csvNewRows(targetAcc, usable);
+  const rejected = csvRejectedTickers(targetAcc, rows, SECURITIES_DB);
   const summary = rejected.map(x => `${x.ticker} (${x.reason})`).join(', ');
   if (!rows.length) { toast('Aucun mouvement à importer'); return; }
 
@@ -368,7 +427,7 @@ function confirmImport() {
     }
     let added = 0;
     rows.forEach(r => {
-      let h = targetAcc.holdings.find(h => h.ticker === r.ticker);
+      let h = targetAcc.holdings.find(h => h.ticker?.toUpperCase() === r.ticker.toUpperCase());
       if (!h) {
         const sec = SECURITIES_DB[r.ticker] || csvGuessSecurity(r.ticker, r.name);   // titre inconnu : type et pays déduits du nom et de la place
         h = {
@@ -400,7 +459,11 @@ function confirmImport() {
     toast(`${added} mouvement${added>1?'s':''} importé${added>1?'s':''} ✓`);
   };
   // La confirmation passe sous la fenêtre d'import (z-index) : on masque l'import pendant la question, on le rouvre si on annule
-  if (rejected.length) { _csvShow(false); openConfirm(`${rejected.length} titre${rejected.length>1?'s':''} à vérifier (règles du compte) : ${summary}. Ils sont importés quand même et signalés dans « À surveiller » : corrige ensuite leur type ou leur pays.`, run, 'Importer', () => _csvShow(true)); }
+  const notices = [];
+  const badDates = _csvPendingRows.filter(r => r.invalidDate).length;
+  if (badDates) notices.push(badDates === 1 ? 'Une ligne avec une date invalide sera ignorée.' : `${badDates} lignes avec une date invalide seront ignorées.`);
+  if (rejected.length) notices.push(`${rejected.length} titre${rejected.length>1?'s':''} à vérifier (règles du compte) : ${summary}. Ils sont importés quand même et signalés dans « À surveiller » : corrige ensuite leur type ou leur pays.`);
+  if (notices.length) { _csvShow(false); openConfirm(notices.join(' '), run, 'Importer', () => _csvShow(true)); }
   else run();
 }
 

@@ -13,7 +13,7 @@
 // ⚠️ Ce numéro EST le 3e chiffre de la version applicative : patrimoine-vNN ↔ 1.11.NN.
 // Le bumper ici oblige à mettre APP_VERSION à jour dans mon-patrimoine.js (et inversement).
 // L'écran Réglages → À propos affiche le cache réellement actif et signale un écart.
-const CACHE = 'patrimoine-v169';
+const CACHE = 'patrimoine-v170';
 const SHELL = [
   './index.html',
   './mon-patrimoine.html',
@@ -38,6 +38,7 @@ const SHELL = [
   './js/services/prices.js',
   './js/services/linked.js',
   './js/services/etoro.js',
+  './js/services/kraken.js',
   './js/features/csv-full.js',
   './js/services/csv-import.js',
   './js/features/lock.js',
@@ -126,7 +127,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+        keys.filter(k => /^patrimoine-v[0-9]+$/.test(k) && k !== CACHE).map(k => caches.delete(k))
       )
     ).then(() => self.clients.claim())
   );

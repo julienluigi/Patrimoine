@@ -50,6 +50,40 @@ const WALLET_EVM_NETS = {
     ['USDT', '0x55d398326f99059ff775485246999027b3197955', 18, 'tether', 'Tether'], ['USDC', '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d', 18, 'usd-coin', 'USD Coin'],
     ['ETH', '0x2170ed0880ac9a755fd29b2688956bd959f933f8', 18, 'ethereum', 'Ether (BNB Chain)'], ['BTCB', '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c', 18, 'bitcoin', 'Bitcoin BEP-20']] },
 };
+// Lecture « tous réseaux » par le proxy des cours (?api=evm, Ankr Advanced API, clé détenue par le proxy) : une trentaine de
+// réseaux EVM en un appel. Noms Ankr → clés de l'app (les 6 réseaux lus aussi un par un gardent leur clé : mêmes positions
+// quelle que soit la source). Sans clé sur le proxy (501) ou sans réponse : lecture réseau par réseau (WALLET_EVM_NETS).
+const WALLET_ANKR_NETS = { eth: 'eth', arbitrum: 'arb', base: 'base', optimism: 'op', polygon: 'pol', bsc: 'bnb' };
+const WALLET_NET_LABELS = { avalanche: 'Avalanche', linea: 'Linea', scroll: 'Scroll', zksync_era: 'zkSync Era', fantom: 'Fantom', gnosis: 'Gnosis',
+  mantle: 'Mantle', blast: 'Blast', polygon_zkevm: 'Polygon zkEVM', celo: 'Celo', taiko: 'Taiko', xlayer: 'X Layer', moonbeam: 'Moonbeam', syscoin: 'Syscoin',
+  telos: 'Telos', flare: 'Flare', kaia: 'Kaia', sonic: 'Sonic', unichain: 'Unichain', zora: 'Zora', mode: 'Mode', b2: 'B²', bob: 'BOB', swell: 'Swell' };
+const WALLET_NATIVE_CG = { ETH: 'ethereum', POL: 'polygon-ecosystem-token', MATIC: 'polygon-ecosystem-token', BNB: 'binancecoin', AVAX: 'avalanche-2' };
+// Libellé d'un réseau (clé de l'app ou nom Ankr)
+function walletNetLabel(n) {
+  return (WALLET_EVM_NETS[n] && WALLET_EVM_NETS[n].label) || WALLET_NET_LABELS[n] || (WALLET_CHAINS[n] && WALLET_CHAINS[n].label)
+    || String(n || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+}
+// Réponse ankr_getAccountBalance → { assets, found } (cours en USD fournis ; jetons sans cours ignorés)
+function walletParseAnkr(j) {
+  if (!j || j.error || !j.result || !Array.isArray(j.result.assets)) throw new Error('réponse multi-réseaux illisible');
+  const assets = [], found = new Set();
+  j.result.assets.forEach(t => {
+    const net = WALLET_ANKR_NETS[t.blockchain] || String(t.blockchain || '').toLowerCase();
+    const qty = +t.balance, price = +t.tokenPrice;
+    if (!net || !(qty > 0)) return;
+    const sym = String(t.tokenSymbol || '?').toUpperCase();
+    if (t.tokenType === 'NATIVE' || !t.contractAddress) {
+      const key = sym === 'ETH' ? 'eth' : sym.toLowerCase();
+      assets.push({ key, chain: key, net, contract: null, symbol: sym, name: sym === 'ETH' ? 'Ethereum' : (t.tokenName || sym), cg: WALLET_NATIVE_CG[sym], qty, ...(price > 0 ? { price } : {}) });
+    } else {
+      if (!(price > 0)) return;
+      const c = String(t.contractAddress).toLowerCase();
+      assets.push({ key: net + ':' + c, chain: net, net, contract: c, symbol: sym, name: t.tokenName || sym, qty, price });
+    }
+    found.add(net);
+  });
+  return { assets, found: [...found] };
+}
 const walletEvmNets = chain => chain === 'evm' ? Object.keys(WALLET_EVM_NETS) : WALLET_CHAINS[chain] && WALLET_CHAINS[chain].net ? [WALLET_CHAINS[chain].net] : [];
 const WALLET_MIN_USD = 1;          // un jeton reçu valant moins de 1 $ n'est pas ajouté (poussière, jetons publicitaires)
 const WALLET_STALE_MS = 30 * 60e3; // au démarrage : resynchro si la dernière a plus de 30 min
@@ -222,7 +256,8 @@ function walletApply(acc, assets, today, opts = {}) {
       (acc.holdings = acc.holdings || []).push(h);
       res.added++; isNew = true;
     } else if (a.name && h.wallet.contract && (!h.name || h.name === h.ticker)) h.name = a.name;
-    if (price > 0) { h.currentPrice = price; h.priceAt = Date.now(); }
+    // cours lu avec le solde (Blockscout, Ankr, CoinGecko) : c'est une cotation du moment, pas un cours obsolète
+    if (price > 0) { h.currentPrice = price; h.priceAt = Date.now(); if (a.price > 0) h.quoteAt = h.priceAt; }
     const held = (h.transactions || []).reduce((s, t) => s + (t.type === 'BUY' ? +t.qty : t.type === 'SELL' ? -t.qty : 0), 0);
     const diff = a.qty - held;
     if (Math.abs(diff) > eps(a.qty)) {
@@ -283,6 +318,13 @@ async function walletFetchAddress(w) {
     catch (e) { j = await _walletJson('https://blockstream.info/api/address/' + w.address); }
     return { assets: walletParseBtc(j), failed: [] };
   }
+  if (w.chain === 'evm' && typeof PROXY_URL !== 'undefined') {   // tous les réseaux en un appel, si le proxy le propose
+    try {
+      const j = await _walletJson(`${PROXY_URL}?api=evm&call=balances&address=${encodeURIComponent(w.address)}`);
+      const p = walletParseAnkr(j);
+      return { assets: p.assets, failed: [], found: p.found, multi: true };
+    } catch (e) { /* proxy sans clé (501) ou indisponible : lecture réseau par réseau */ }
+  }
   if (walletIsEvm(w.chain)) {
     const nets = walletEvmNets(w.chain);
     const res = await Promise.all(nets.map(n => _walletEvmNet(n, w.address).then(a => ({ n, a }), e => ({ n, e }))));
@@ -341,22 +383,32 @@ async function walletSyncAccount(acc, opts = {}) {
   const today = opts.today || new Date().toISOString().slice(0, 10);
   try {
     const lists = [], failed = [];
+    let multi = false;
     for (const w of acc.wallets) {
       let r;
       try { r = await walletFetchAddress(w); }
       catch (e) { throw Object.assign(new Error(`${WALLET_CHAINS[w.chain]?.label || w.chain} ${walletShort(w.address)} : ${walletErrorText(e)}`), { status: e.status }); }
-      lists.push(r.assets); failed.push(...r.failed);
+      lists.push(r.assets); failed.push(...r.failed); if (r.multi) multi = true;
       if (r.found) w.found = r.found; else delete w.found;
     }
     const assets = await walletPrice(walletMerge(lists));
+    // Valeur par réseau (aperçu avant création, carte du compte) : quantités lues × cours
+    const px = {}; assets.forEach(a => { px[a.key] = a.price || 0; });
+    const byNet = {};
+    lists.flat().forEach(a => {
+      const n = a.net || a.chain, b = byNet[n] ||= { net: n, label: walletNetLabel(n), usd: 0, symbols: [] };
+      const usd = a.qty * (px[a.key] || 0);
+      if (!(usd >= 0.005)) return;
+      b.usd += usd; if (!b.symbols.includes(a.symbol)) b.symbols.push(a.symbol);
+    });
     const res = walletApply(acc, assets, today, {
       cgIds: typeof CG_IDS !== 'undefined' ? CG_IDS : {}, secDb: typeof SECURITIES_DB !== 'undefined' ? SECURITIES_DB : {},
       recalc: typeof recalcHolding === 'function' ? recalcHolding : undefined, frozen: walletFrozen(failed),
     });
-    const missed = [...new Set(failed)].map(n => WALLET_EVM_NETS[n].label);
+    const missed = [...new Set(failed)].map(walletNetLabel);
     acc.walletSync = { at: Date.now(), ...(missed.length ? { partial: missed.join(', ') + ' sans réponse : soldes de ' + (missed.length > 1 ? 'ces réseaux' : 'ce réseau') + ' inchangés' } : {}) };
     if (typeof accTotal === 'function') acc.value = accTotal(acc);
-    return { ok: true, ...res, ...(missed.length ? { partial: missed } : {}) };
+    return { ok: true, ...res, multi, byNet: Object.values(byNet).filter(b => b.usd >= 0.005).sort((x, y) => y.usd - x.usd), ...(missed.length ? { partial: missed } : {}) };
   } catch (e) {
     acc.walletSync = { ...(acc.walletSync || {}), error: e.message || String(e), errorAt: Date.now() };
     return { ok: false, error: acc.walletSync.error };
