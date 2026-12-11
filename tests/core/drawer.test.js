@@ -55,7 +55,7 @@ describe('tiroir : contenu normal', () => {
   it('actions (masquer, actualiser, réglages) puis écrans (onglets, DCA, ordres, non synchro, immo) + personnalisation', () => {
     const t = make(); t.renderDrawer();
     const keys = [...t.html().matchAll(/data-dkey="(\w+)"/g)].map(m => m[1]);
-    expect(keys).toEqual(['privacy', 'refresh', 'settings', 'dashboard', 'comptes', 'recherche', 'analysis', 'dca', 'orders', 'stale', 'immo', 'guide']);
+    expect(keys).toEqual(['privacy', 'refresh', 'settings', 'dashboard', 'comptes', 'recherche', 'analysis', 'dca', 'orders', 'stale', 'immo']);
     expect(t.html()).toContain('id="js-drawer-edit"');
     expect(t.html()).toContain('id="js-drawer-close"');
   });
@@ -127,6 +127,22 @@ describe('ouverture / fermeture', () => {
     expect(opened).toEqual([1]);
     expect(t.els.drawer.classList.contains('show')).toBe(false);
     expect(() => t.docH.click({ target: { closest: sel => (sel === '.help-btn' ? {} : null) } })).not.toThrow();
+  });
+  it('ligne « Guide de l\'application » du menu (si le guide est chargé) : ferme le tiroir et ouvre le guide', () => {
+    let t = make();
+    t.renderDrawer();
+    expect(t.html()).not.toContain('js-drawer-guide');
+    const opened = [];
+    globalThis.openGuide = () => opened.push(1);
+    try {
+      t = make();
+      t.renderDrawer();
+      expect(t.html()).toContain('id="js-drawer-guide"');
+      t.openDrawer();
+      t.drawerClick({ '#js-drawer-guide': {} });
+    } finally { delete globalThis.openGuide; }
+    expect(opened).toEqual([1]);
+    expect(t.els.drawer.classList.contains('show')).toBe(false);
   });
 });
 

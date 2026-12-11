@@ -1,15 +1,26 @@
 // Écran « Guide » : accueil (recherche, rubriques, lexique), article, lexique. Contenu : js/data/guide.ts.
-// Le bouton « ? » des barres du haut (helpBtnHTML, js/core/shell.ts) appelle openGuide() : l'article de l'écran affiché s'ouvre directement.
+// Le bouton « ? » des barres du haut (helpBtnHTML, js/core/shell.ts) et la ligne « Guide de l'application » du menu appellent openGuide() :
+// l'article de l'écran affiché s'ouvre directement (l'accueil du guide si l'écran n'a pas d'article).
 
 // hors sauvegarde : rubrique affichée, recherche en cours et écran d'où l'on vient (remis à zéro au rechargement)
 const _gd: { view: 'home' | 'article' | 'glossary'; id: string | null; q: string; from: string | null } = { view: 'home', id: null, q: '', from: null };
 
+// Dessine l'écran du guide. Il n'est pas dans la table de renderScreen (js/core/navigation.ts) : go('guide') l'affiche
+// tel qu'il a été dessiné ici, et le retour vers le guide le retrouve dans le même état.
+function renderGuideScreen() {
+  const el = document.getElementById('s-guide');
+  if (!el) return;
+  el.innerHTML = renderGuide();
+  bindEvents('guide', el);
+  el.scrollTop = 0;
+}
 function openGuide(screen?: string) {
   const from = screen || S.screen;
   if (from === 'guide') return;
   const a = guideArticleFor(from);
   _gd.from = from; _gd.q = '';
   _gd.view = a ? 'article' : 'home'; _gd.id = a ? a.id : null;
+  renderGuideScreen();
   go('guide');
 }
 
@@ -73,7 +84,7 @@ function renderGuide() {
 }
 
 SCREEN_BIND.guide = function (el) {
-  const show = (view: typeof _gd.view, id: string | null = null) => { _gd.view = view; _gd.id = id; renderScreen('guide'); el.scrollTop = 0; };
+  const show = (view: typeof _gd.view, id: string | null = null) => { _gd.view = view; _gd.id = id; renderGuideScreen(); };
   // « Retour » : dans le guide, revient à l'accueil du guide ; depuis l'accueil (ou l'article ouvert par « ? »), revient à l'écran d'avant
   el.querySelector<HTMLElement>('#js-back')?.addEventListener('click', () => {
     if (_gd.view === 'glossary' || (_gd.view === 'article' && !_gd.from)) show('home');

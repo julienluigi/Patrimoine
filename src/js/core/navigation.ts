@@ -77,7 +77,7 @@ function back() {
 // ═══════════════════════════════════════════════
 function renderScreen(id: string) {
   const el=document.getElementById('s-'+id);
-  const map: Record<string, () => string> = {dashboard:renderDash,comptes:renderComptes,recherche:renderRecherche,account:renderAccount,stock:renderStock,analysis:renderAnalysis,settings:renderSettings,watchstock:renderWatchStock,assistant:renderAssistant,dca:renderDca,orders:renderOrders,stale:renderStale,immo:renderImmo,immodetail:renderImmoDetail,creditdetail:renderCreditDetail,guide:renderGuide};
+  const map: Record<string, () => string> = {dashboard:renderDash,comptes:renderComptes,recherche:renderRecherche,account:renderAccount,stock:renderStock,analysis:renderAnalysis,settings:renderSettings,watchstock:renderWatchStock,assistant:renderAssistant,dca:renderDca,orders:renderOrders,stale:renderStale,immo:renderImmo,immodetail:renderImmoDetail,creditdetail:renderCreditDetail};
   if(el && map[id]) { el.innerHTML=map[id](); bindEvents(id,el); }
 }
 

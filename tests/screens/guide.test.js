@@ -54,7 +54,7 @@ describe('recherche', () => {
 describe('écran Guide', () => {
   let S, calls;
   const load = () => loadClassic('js/screens/guide.ts', {
-    globals: { ...G, S, SCREEN_BIND: {}, esc: s => globalThis.PU.esc(s), burgerBtnHTML: () => '<BURGER/>', go: id => calls.push(['go', id]), back: () => calls.push(['back']), renderScreen: () => {} },
+    globals: { ...G, S, SCREEN_BIND: {}, esc: s => globalThis.PU.esc(s), burgerBtnHTML: () => '<BURGER/>', go: id => calls.push(['go', id]), back: () => calls.push(['back']), bindEvents: () => {} },
     exports: ['openGuide', 'renderGuide', '_gd'],
   });
   beforeEach(() => { S = { screen: 'dca' }; calls = []; });
