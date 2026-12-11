@@ -255,6 +255,7 @@ function renderAnalysis() {
   ${synMapHTML(d)}
   ${synExpoHTML(d)}
   ${synTargetsHTML(d)}
+  ${typeof synFireHTML === 'function' ? synFireHTML(d) : ''}
   <details class="syn-fold" id="syn-proj"${_syn.proj ? ' open' : ''}><summary><span><b>Projection et objectifs</b><br><span class="t-sm">${projSub}</span></span></summary>${proj}</details>`;
 }
 
@@ -274,6 +275,7 @@ SCREEN_BIND.analysis = function (el, id) {
     el.querySelector<HTMLElement>('#js-syn-chart')?.addEventListener('click', () => { S.synChart = synChartNext(synChartKind()); saveSettings(); rer(); });
     el.querySelectorAll<HTMLElement>('[data-syn-expo]').forEach(b => b.addEventListener('click', () => { _syn.expo = b.dataset.synExpo!; rer(); }));
     el.querySelectorAll<HTMLDivElement>('[data-syn-acc]').forEach(b => b.addEventListener('click', () => { S.accountId = b.dataset.synAcc!; go('account'); }));
+    if (typeof bindFire === 'function') bindFire(el, rer);   // indépendance financière (js/screens/fire.ts)
     el.querySelector<HTMLDetailsElement>('#syn-proj')?.addEventListener('toggle', e => { _syn.proj = (e.target as HTMLDetailsElement).open; });
     el.querySelector<HTMLDetailsElement>('#syn-tgt-fold')?.addEventListener('toggle', e => { _syn.tgt = (e.target as HTMLDetailsElement).open; if (!(e.target as HTMLDetailsElement).open && _syn.edit) { _syn.edit = false; rer(); } });
     el.querySelector<HTMLButtonElement>('#syn-tgt-edit')?.addEventListener('click', () => { _syn.edit = true; _syn.tgt = true; rer(); });
