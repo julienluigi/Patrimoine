@@ -191,6 +191,7 @@ function renderAccount() {
     ${accBenchHTML(acc,perf,sum)}
     ${typeof walletCardHTML==='function'?walletCardHTML(acc):''}
     ${accEnvelopeHTML(acc)}
+    ${typeof pillar3aCardHTML==='function'?pillar3aCardHTML(acc):''}
     ${accRetiredTypeHTML(acc)}
     ${tracked?`<div class="row gap8" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);align-items:center">
       <div style="flex:1">
