@@ -78,7 +78,7 @@ function analyzePortfolio(S: Pick<AppState, "accounts" | "currency" | "targets" 
     .forEach(({ h, acc }) => recos.push({ sev: 1, icon: '🚀', title: `Belle plus-value : ${h.name || h.ticker}`,
       detail: `${fmtPct(h.pnlPct ?? 0)} vs PRU. Vous pourriez sécuriser une partie des gains.`, accId: acc.id, holdId: h.id }));
 
-  // 8. Allocation vs objectifs
+  // 8. Allocation vs allocation cible
   const byType: Record<string, number> = {};
   all.forEach(({ h }) => { const k = h.type || 'Autre'; byType[k] = (byType[k] || 0) + vOf(h); });
   // Types de titres seulement : les objectifs « Fonds euros », « Immobilier » et l'option immo (Synthèse) ont une autre base
@@ -88,8 +88,8 @@ function analyzePortfolio(S: Pick<AppState, "accounts" | "currency" | "targets" 
   if (!tgDefault) Object.entries(tg).filter((entry): entry is [string, number] => ['Action', 'ETF', 'Obligation', 'Cash', 'Crypto'].includes(entry[0]) && typeof entry[1] === 'number').forEach(([type, target]) => {
     const cur = pct(byType[type] || 0);
     const d = cur - target;
-    if (Math.abs(d) >= 15) recos.push({ sev: 1, icon: '🎯', title: `Allocation ${type} hors objectif`,
-      detail: `Actuel ${cur.toFixed(0)} % vs objectif ${target} % (${d > 0 ? '+' : ''}${d.toFixed(0)} pts) — ${d > 0 ? 'surpondéré' : 'sous-pondéré'}.` });
+    if (Math.abs(d) >= 15) recos.push({ sev: 1, icon: '🎯', title: `Allocation ${type} hors cible`,
+      detail: `Actuel ${cur.toFixed(0)} % vs cible ${target} % (${d > 0 ? '+' : ''}${d.toFixed(0)} pts) — ${d > 0 ? 'surpondéré' : 'sous-pondéré'}.` });
   });
 
   // 9. Liquidités dormantes

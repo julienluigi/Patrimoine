@@ -1,14 +1,15 @@
 // Écran Synthèse (ex-Analyse) : patrimoine (net, financier, immobilier, crédits), « Où est ton argent » (carte en blocs par classe
-// ou par compte), exposition (pays, secteurs, devises), écart aux objectifs d'allocation, projection et objectifs (repliée) + binding.
+// ou par compte), exposition (pays, secteurs, devises), profil investisseur, allocation cible, projection et objectifs (repliée) + binding.
 // Dépend, À L APPEL seulement, de S et des helpers de mon-patrimoine.ts ; enregistre son binding dans SCREEN_BIND (js/core/screens.ts, chargé avant).
 // Calculs : analysisData() (js/features/wealth.ts, pur). Ici : rendu uniquement. Couleurs : js/features/charts.js.
 
 // hors sauvegarde : état d'affichage de l'écran (vue choisie, mode édition, sections ouvertes), remis à zéro au rechargement
-const _syn = { map: 'Classes', expo: 'Pays', edit: false, proj: false, tgt: false };
+// prefill : valeurs proposées à l'ouverture de la saisie (allocation conseillée par le profil, js/screens/profile.ts)
+const _syn: { map: string; expo: string; edit: boolean; proj: boolean; tgt: boolean; prefill: Record<string, number> | null } = { map: 'Classes', expo: 'Pays', edit: false, proj: false, tgt: false, prefill: null };
 
-// ── Objectifs d'allocation ──
+// ── Allocation cible ──
 // Clés de S.targets (inchangées pour Action, ETF, Obligation, Cash : compatibles avec les sauvegardes et l'assistant),
-// libellé affiché = clé de analysisData().byAsset. S.targets.immo (booléen) : l'immobilier net entre dans la base des objectifs.
+// libellé affiché = clé de analysisData().byAsset. S.targets.immo (booléen) : l'immobilier net entre dans la base de l'allocation cible.
 const SYN_TARGETS = [['Action', 'Actions'], ['ETF', 'ETF / Fonds'], ['Obligation', 'Obligations'], ['Fonds euros', 'Fonds euros'], ['Cash', 'Cash'], ['Crypto', 'Crypto'], ['Immobilier', 'Immobilier']];
 // Base : toutes les classes positives (Autres compris), l'immobilier seulement s'il est inclus. → { base, rows:[{ key, label, value, pct, target, gap }] }
 function synTargetsData(byAsset: WealthAllocation, targets: AppState["targets"]) {
@@ -20,8 +21,8 @@ function synTargetsData(byAsset: WealthAllocation, targets: AppState["targets"])
   });
   return { base, rows };
 }
-// Objectifs définis : enregistrés depuis la Synthèse (t.set), ou différents des valeurs par défaut d'origine (60/25/10/5,
-// jamais choisies par l'utilisateur). Sinon la carte « Écart aux objectifs » n'est pas affichée, seulement un lien pour en fixer.
+// Allocation cible définie : enregistrée depuis la Synthèse ou le profil (t.set), ou différente des valeurs par défaut d'origine
+// (60/25/10/5, jamais choisies par l'utilisateur). Sinon la carte des écarts n'est pas affichée, seulement un lien pour en définir une.
 const _SYN_OLD_DEFAULT: Record<string, number> = { Action: 60, ETF: 25, Obligation: 10, Cash: 5 };
 function synTargetsDefined(t: AppState["targets"]) {
   if (!t) return false;
@@ -40,40 +41,71 @@ function synTargetsSuggest(byAsset: WealthAllocation, withImmo: boolean) {
 }
 function synTargetsTotal(targets: AppState["targets"]) { return SYN_TARGETS.reduce((s, [k]) => s + (k === 'Immobilier' && !(targets || {}).immo ? 0 : (+(targets || {})[k] || 0)), 0); }
 
+// Profil investisseur enregistré (js/screens/profile.ts), ou null
+function _synProfile() {
+  const r = S.user && S.user.risk;
+  return r && typeof riskProfileById === 'function' ? riskProfileById(r.id) : null;
+}
+// Avertissement de saisie : allocation plus risquée que le profil (texte vide sinon)
+function _synRiskWarn(t: Record<string, number | boolean>) {
+  const p = _synProfile();
+  if (!p) return '';
+  const risky = riskTargetRisky(t);
+  return p && risky > p.risky ? `${risky} % d'actifs risqués, plus que ton profil ${p.label} (${p.risky} %). C'est ton choix : la Synthèse comparera ton patrimoine à cette cible.` : '';
+}
+// Carte « Mon profil » : profil, part risquée actuelle face à la cible, accès aux règles de base
+function synProfileHTML(d: ReturnType<typeof analysisNow>) {
+  if (typeof riskCurrentRisky !== 'function') return '';   // js/features/risk-profile.ts absent (tests de l'écran seul)
+  const p = _synProfile(), cur = riskCurrentRisky(d.byAsset);
+  if (!p) return `<button class="syn-fold syn-fold-btn" id="syn-profile"><span><b>Mon profil investisseur</b><br><span class="t-sm">5 questions pour savoir quelle part de risque te convient</span></span></button>`;
+  const res = riskProfileResult(S.user.risk!, _dayKey(Date.now()));
+  const tgt = synTargetsDefined(S.targets) ? riskTargetRisky(S.targets) : p.risky;
+  const pos = (x: number) => Math.max(1, Math.min(99, x)).toFixed(1);
+  const gauge = cur == null ? '' : `<div class="syn-risk" aria-hidden="true"><i class="syn-risk-mark tgt" style="left:${pos(tgt)}%"></i><i class="syn-risk-mark you" style="left:${pos(cur)}%"></i></div>
+    <div class="syn-risk-lbl"><span>0 %</span><span>Part d'actifs risqués</span><span>100 %</span></div>
+    <p class="syn-risk-txt">Tu as <b>${cur.toFixed(0)} %</b> d'actifs risqués pour une cible de <b>${tgt} %</b>${Math.abs(cur - tgt) < 5 ? ' : cohérent avec ta cible.' : cur > tgt ? ' : plus de risque que ta cible.' : ' : moins de risque que ta cible.'}</p>`;
+  return `<div class="syn-card">
+    <div class="syn-prof"><button class="syn-prof-main" id="syn-profile"><span class="syn-label" style="margin:0">Mon profil</span><b>${p.label}</b>${res.reason === 'age' ? '<span class="t-sm">ajusté pour ton âge</span>' : res.reason === 'horizon' ? '<span class="t-sm">horizon court</span>' : ''}</button>
+      <button class="syn-link" id="syn-basics">Règles de base ›</button></div>
+    ${gauge}</div>`;
+}
+
 function _synGapLabel(gap: number, dev: number) {
   if (Math.abs(dev) < 2) return '≈';
   const v = S.privacy ? '● ● ●' : new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(Math.abs(gap) / 1000) + ' k';
   return (gap > 0 ? '+ ' : '− ') + v;
 }
-// Section repliable (comme la projection) : le résumé dit s'il y a des objectifs et combien d'écarts dépassent 2 points
+// Section repliable (comme la projection) : le résumé dit s'il y a une allocation cible et combien d'écarts dépassent 2 points
 function synTargetsHTML(d: ReturnType<typeof analysisNow>) {
   const defined = synTargetsDefined(S.targets);
   const { base, rows } = synTargetsData(d.byAsset, S.targets);
   const total = synTargetsTotal(S.targets), totOk = Math.abs(total - 100) < 0.5;
   let body, sub;
   if (_syn.edit) {
-    const val = defined ? S.targets : synTargetsSuggest(d.byAsset, !!S.targets.immo);
+    const val: Record<string, number | boolean> = _syn.prefill || (defined ? S.targets : synTargetsSuggest(d.byAsset, !!S.targets.immo));
     const vt = synTargetsTotal({ ...val, immo: S.targets.immo });
-    sub = defined ? 'Modification en cours' : 'Nouveaux objectifs';
+    const prof = _synProfile(), sug = prof ? riskAllocation(prof.id) : null;
+    sub = defined ? 'Modification en cours' : 'Nouvelle allocation cible';
     body = `<label class="syn-check"><input type="checkbox" id="syn-tgt-immo" ${S.targets.immo ? 'checked' : ''}> Inclure l'immobilier net</label>
       ${SYN_TARGETS.map(([key, label]) => {
         const r = rows.find(x => x.key === key), cur = r ? r.pct : null;
         return `<div class="syn-edit-row"${key === 'Immobilier' && !S.targets.immo ? ' hidden' : ''} data-tgt-row="${esc(key)}">
-          <span class="flex1">${esc(label)}<br><span class="t-sm">${cur == null ? 'non compté' : `actuel ${cur.toFixed(0)} %`}</span></span>
+          <span class="flex1">${esc(label)}<br><span class="t-sm">${cur == null ? 'non compté' : `actuel ${cur.toFixed(0)} %`}${sug && key !== 'Immobilier' ? ` · conseillé ${sug[key] || 0} %` : ''}</span></span>
           <input class="form-input syn-tgt-inp" data-tgt="${esc(key)}" type="number" min="0" max="100" step="1" inputmode="numeric" value="${+val[key] || 0}"><span class="t-sm">%</span></div>`;
       }).join('')}
       <div class="syn-edit-row"><span class="flex1">Total</span><b id="syn-tgt-total" style="color:${Math.abs(vt - 100) < 0.5 ? 'var(--gain)' : 'var(--loss)'}">${vt} %</b></div>
-      ${defined ? '' : '<div class="t-sm" style="margin-top:6px">Proposition : ta répartition actuelle. Ajuste-la puis enregistre.</div>'}
+      <div class="t-sm" id="syn-tgt-warn" style="margin-top:6px;color:#F5A524">${_synRiskWarn(val)}</div>
+      ${_syn.prefill ? `<div class="t-sm" style="margin-top:6px">Proposition : l'allocation conseillée pour ton profil. Ajuste-la puis enregistre.</div>` : defined ? '' : '<div class="t-sm" style="margin-top:6px">Proposition : ta répartition actuelle. Ajuste-la puis enregistre.</div>'}
       <div style="display:flex;gap:10px;margin-top:12px"><button class="oa-act" id="syn-tgt-cancel">Annuler</button><button class="oa-act" id="syn-tgt-save" style="color:var(--accent)">Enregistrer</button></div>
-      ${defined ? '<button class="syn-link" id="syn-tgt-clear" style="color:var(--loss);margin-top:8px">Supprimer les objectifs</button>' : ''}`;
+      ${defined ? '<button class="syn-link" id="syn-tgt-clear" style="color:var(--loss);margin-top:8px">Supprimer l\'allocation cible</button>' : ''}`;
   } else if (!defined) {
-    sub = 'Aucun objectif : fixe une répartition cible';
-    body = `<div class="t-sm" style="margin-bottom:10px">Fixe la part visée pour chaque type d'actif : la Synthèse montrera alors l'écart et le montant à renforcer ou alléger.</div>
-      <button class="oa-act" id="syn-tgt-edit" style="width:100%;color:var(--accent)">Fixer des objectifs</button>`;
+    sub = 'Aucune : définis la répartition que tu vises';
+    body = `<div class="t-sm" style="margin-bottom:10px">Indique la part visée pour chaque type d'actif : la Synthèse montrera alors l'écart et le montant à renforcer ou alléger. Ton profil investisseur peut te la proposer.</div>
+      <div style="display:flex;gap:10px"><button class="oa-act" id="syn-tgt-profile" style="color:var(--accent)">Via mon profil</button><button class="oa-act" id="syn-tgt-edit">La saisir moi-même</button></div>`;
   } else {
     const shown = rows.filter(r => r.pct >= 0.5 || r.target > 0);
     const off = shown.filter(r => Math.abs(r.pct - r.target) >= 2).length;
-    sub = off ? `${off} écart${off > 1 ? 's' : ''} de plus de 2 points` : 'Allocation conforme à tes objectifs';
+    sub = off ? `${off} écart${off > 1 ? 's' : ''} de plus de 2 points` : 'Ton patrimoine suit ton allocation cible';
     const lines = shown.map(r => {
       const dev = r.pct - r.target, col = Math.abs(dev) < 2 ? 'var(--text2)' : dev > 0 ? '#F5A524' : 'var(--accent)';
       const pos = 50 + Math.max(-46, Math.min(46, dev * 2.3)), from = Math.min(pos, 50), w = Math.abs(pos - 50);
@@ -83,11 +115,11 @@ function synTargetsHTML(d: ReturnType<typeof analysisNow>) {
       <span class="syn-gap-amt t-num" style="color:${col}">${_synGapLabel(r.gap, dev)}</span></div>`;
     }).join('');
     body = `${base > 0 ? lines : '<div class="t-sm">Aucun actif financier.</div>'}
-    ${totOk ? '' : `<div class="t-sm" style="color:var(--loss);margin-top:6px">Total des objectifs : ${total} % (100 % attendu)</div>`}
-    <div class="syn-foot"><span class="t-sm">Centre = objectif · <span style="color:var(--accent)">à renforcer</span> · <span style="color:#F5A524">à alléger</span>${S.targets.immo ? '' : ' · hors immobilier'}</span><button class="syn-link" id="syn-tgt-edit">Modifier</button></div>`;
+    ${totOk ? '' : `<div class="t-sm" style="color:var(--loss);margin-top:6px">Total de l'allocation cible : ${total} % (100 % attendu)</div>`}
+    <div class="syn-foot"><span class="t-sm">Centre = cible · <span style="color:var(--accent)">à renforcer</span> · <span style="color:#F5A524">à alléger</span>${S.targets.immo ? '' : ' · hors immobilier'}</span><button class="syn-link" id="syn-tgt-edit">Modifier</button></div>`;
   }
   const open = _syn.edit || _syn.tgt;
-  return `<details class="syn-fold" id="syn-tgt-fold"${open ? ' open' : ''}><summary><span><b>${defined ? 'Écart aux objectifs' : "Objectifs d'allocation"}</b><br><span class="t-sm">${sub}</span></span></summary>
+  return `<details class="syn-fold" id="syn-tgt-fold"${open ? ' open' : ''}><summary><span><b>Allocation cible</b><br><span class="t-sm">${sub}</span></span></summary>
     <div class="syn-fold-body" id="syn-tgt">${body}</div></details>`;
 }
 
@@ -217,6 +249,7 @@ function renderAnalysis() {
   ${wealthCardHTML(d)}
   ${synMapHTML(d)}
   ${synExpoHTML(d)}
+  ${synProfileHTML(d)}
   ${synTargetsHTML(d)}
   <details class="syn-fold" id="syn-proj"${_syn.proj ? ' open' : ''}><summary><span><b>Projection et objectifs</b><br><span class="t-sm">${projSub}</span></span></summary>${proj}</details>`;
 }
@@ -239,22 +272,25 @@ SCREEN_BIND.analysis = function (el, id) {
     el.querySelector<HTMLDetailsElement>('#syn-proj')?.addEventListener('toggle', e => { _syn.proj = (e.target as HTMLDetailsElement).open; });
     el.querySelector<HTMLDetailsElement>('#syn-tgt-fold')?.addEventListener('toggle', e => { _syn.tgt = (e.target as HTMLDetailsElement).open; if (!(e.target as HTMLDetailsElement).open && _syn.edit) { _syn.edit = false; rer(); } });
     el.querySelector<HTMLButtonElement>('#syn-tgt-edit')?.addEventListener('click', () => { _syn.edit = true; _syn.tgt = true; rer(); });
-    el.querySelector<HTMLButtonElement>('#syn-tgt-cancel')?.addEventListener('click', () => { _syn.edit = false; rer(); });
+    el.querySelector<HTMLButtonElement>('#syn-tgt-cancel')?.addEventListener('click', () => { _syn.edit = false; _syn.prefill = null; rer(); });
+    el.querySelectorAll<HTMLButtonElement>('#syn-profile, #syn-tgt-profile').forEach(b => b.addEventListener('click', () => go('profile')));
+    el.querySelector<HTMLButtonElement>('#syn-basics')?.addEventListener('click', () => go('basics'));
     const box = el.querySelector<HTMLDivElement>('#syn-tgt');
     if (box && _syn.edit) {
       const upd = () => {
         const t = _synReadTargets(box), tot = synTargetsTotal(t), out = box.querySelector<HTMLElement>('#syn-tgt-total');
         box.querySelector<HTMLDivElement>('[data-tgt-row="Immobilier"]')?.toggleAttribute('hidden', !t.immo);
         if (out) { out.textContent = tot + ' %'; out.style.color = Math.abs(tot - 100) < 0.5 ? 'var(--gain)' : 'var(--loss)'; }
+        const w = box.querySelector<HTMLElement>('#syn-tgt-warn'); if (w) w.textContent = _synRiskWarn(t);
       };
       box.addEventListener('input', upd); box.addEventListener('change', upd);
       box.querySelector<HTMLButtonElement>('#syn-tgt-save')?.addEventListener('click', () => {
         const t = _synReadTargets(box), tot = synTargetsTotal(t);
         if (Math.abs(tot - 100) >= 0.5) return toast(`Le total fait ${tot} % : il doit faire 100 %`);
-        S.targets = { ...t, set: true }; saveData(); _syn.edit = false; rer(); toast('Objectifs enregistrés ✓');
+        S.targets = { ...t, set: true }; saveData(); _syn.edit = false; _syn.prefill = null; rer(); toast('Allocation cible enregistrée ✓');
       });
-      box.querySelector<HTMLButtonElement>('#syn-tgt-clear')?.addEventListener('click', () => openConfirm('Supprimer les objectifs d\'allocation ?', () => {
-        S.targets = {}; saveData(); _syn.edit = false; rer(); toast('Objectifs supprimés');
+      box.querySelector<HTMLButtonElement>('#syn-tgt-clear')?.addEventListener('click', () => openConfirm('Supprimer ton allocation cible ?', () => {
+        S.targets = {}; saveData(); _syn.edit = false; _syn.prefill = null; rer(); toast('Allocation cible supprimée');
       }, 'Supprimer'));
     }
 };

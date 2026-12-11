@@ -111,16 +111,35 @@ describe('Analyse', () => {
     expect(html).toMatch(/class="syn-leg"[^>]*>\s*<i[^>]*><\/i><span class="syn-leg-n">Actions<\/span><span class="t-num"><b>\d+ %<\/b> <span class="t-sm">· 1000.00/);
     expect(html).not.toMatch(/syn-tm-b[^>]*>[^<]*<b>[^<]*<\/b><span>[^<]*·/);
   });
-  it('objectifs non définis (vides ou valeurs d\'origine 60/25/10/5) : pas de carte d\'écarts, un lien pour en fixer', () => {
+  it('allocation cible non définie (vide ou valeurs d\'origine 60/25/10/5) : pas d\'écarts, deux façons d\'en définir une', () => {
     const m = load();
-    expect(render()).not.toContain('Écart aux objectifs');
-    expect(render()).toContain('Aucun objectif');
+    expect(render()).not.toContain('Centre = cible');
+    expect(render()).toContain('Aucune : définis la répartition que tu vises');
+    expect(render()).toContain('id="syn-tgt-profile"');
     expect(m.synTargetsDefined({})).toBe(false);
     expect(m.synTargetsDefined({ Action: 60, ETF: 25, Obligation: 10, Cash: 5 })).toBe(false);
     expect(m.synTargetsDefined({ Action: 70, ETF: 30 })).toBe(true);
     expect(m.synTargetsDefined({ Action: 60, ETF: 25, Obligation: 10, Cash: 5, set: true })).toBe(true);
     S.targets = { Action: 100, set: true };
-    expect(render()).toContain('Écart aux objectifs');
+    expect(render()).toContain('Centre = cible');
+    expect(render()).toContain('<b>Allocation cible</b>');
+  });
+  it('profil investisseur : invitation sans profil ; sinon profil, jauge toi / cible, conseils et avertissement en saisie', () => {
+    const risk = loadClassic('js/features/risk-profile.ts', { exports: ['riskProfileById', 'riskProfileResult', 'riskAllocation', 'riskTargetRisky', 'riskCurrentRisky'] });
+    const withRisk = () => loadClassic('js/screens/analysis.ts', { globals: { ...netG(), ...risk }, exports: ['renderAnalysis', '_syn'] });
+    S.user = { name: '' };
+    expect(withRisk().renderAnalysis()).toContain('5 questions pour savoir quelle part de risque te convient');
+    S.user.risk = { birthYear: 1974, horizon: 3, reaction: 2, loss: 2, id: 'equilibre', at: TODAY };
+    let html = withRisk().renderAnalysis();
+    expect(html).toContain('<b>Équilibré</b><span class="t-sm">ajusté pour ton âge</span>');
+    expect(html).toContain('Tu as <b>100 %</b> d\'actifs risqués pour une cible de <b>50 %</b> : plus de risque que ta cible.');
+    expect(html).toContain('id="syn-basics"');
+    const m = withRisk();
+    m._syn.edit = true; m._syn.prefill = { ...risk.riskAllocation('equilibre'), ETF: 60, Cash: 0, 'Fonds euros': 0 };
+    html = m.renderAnalysis();
+    expect(html).toContain('conseillé 35 %');
+    expect(html).toContain("l'allocation conseillée pour ton profil");
+    expect(html).toMatch(/75 % d'actifs risqués, plus que ton profil Équilibré \(50 %\)/);
   });
   it('première saisie : proposée depuis la répartition actuelle, total 100', () => {
     const t = load().synTargetsSuggest({ Actions: 333, 'ETF / Fonds': 333, Cash: 334 }, false);

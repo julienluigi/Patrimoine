@@ -107,7 +107,7 @@ interface AppState {
   theme: string;
   currency: string;
   privacy: boolean;
-  user: { name: string };
+  user: { name: string; risk?: RiskProfileRecord };   // risk : profil investisseur (js/screens/profile.ts)
   sort: string;
   sortDir: number;
   search: string;
