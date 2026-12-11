@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import '../../utils.js';
+import '../../src/utils.ts';
 import { loadClassic } from '../helpers/load-classic.js';
 import { LOAN } from '../helpers/loan.js';
+import { parseHTML } from '../helpers/mini-dom.js';
 
-// Accueil et Analyse : mêmes agrégats (js/features/wealth.js), chargés pour de vrai.
-const calc = loadClassic('js/features/realestate-calc.js', { globals: LOAN, exports: ['immoCalc'] });
-const wealth = loadClassic('js/features/wealth.js', { globals: calc, exports: ['wealthBreakdown', 'analysisData', 'wealthProperties', 'accShare'] });
+// Accueil et Analyse : mêmes agrégats (js/features/wealth.ts), chargés pour de vrai.
+const calc = loadClassic('js/features/realestate-calc.ts', { globals: LOAN, exports: ['immoCalc'] });
+const wealth = loadClassic('js/features/wealth.ts', { globals: calc, exports: ['wealthBreakdown', 'analysisData', 'wealthProperties', 'accShare'] });
 const TODAY = '2026-11-22';
-// Couleurs, segments et donut + légende : partagés par l'Analyse et l'Accueil (js/features/charts.js)
-const charts = loadClassic('js/features/charts.js', {
+// Couleurs, segments et donut + légende : partagés par l'Analyse et l'Accueil (js/features/charts.ts)
+const charts = loadClassic('js/features/charts.ts', {
   globals: { esc: s => globalThis.PU.esc(s), masked: v => v.toFixed(2) },
   exports: ['buildSegs', 'donutBlock', 'pocketNotes', 'pocketNotesHTML', 'POCKET_C', 'ASSET_C', 'ACCTYPE_C', 'SEC_C'],
 });
@@ -28,7 +29,7 @@ const globals = () => ({
   masked: v => v.toFixed(2), esc: s => globalThis.PU.esc(s), fmtCur: v => v.toFixed(2) + ' €', fmtPct: v => v.toFixed(2) + ' %',
   timeSince: () => 'à l\'instant', toRefCcy: v => v, sparkData: () => [1, 2], totalWealth: () => S.accounts.filter(a => !a.observer).reduce((s, a) => s + a.value, 0),
   homeReadWarnings: () => readWarnings,
-  renderTopBar: () => '<TOPBAR/>', genHistData: () => Object.assign([100, 110], { real: true }), histSvg: () => '<svg/>', chartWidth: () => 300,
+  renderTopBar: (extra = '') => '<TOPBAR/>' + extra, genHistData: () => Object.assign([100, 110], { real: true }), histSvg: () => '<svg/>', chartWidth: () => 300,
   donutSvg: () => '<svg/>', SCREEN_BIND: {}, renderDcaProjectionNow: () => '<PROJECTION/>',
 });
 beforeEach(() => {
@@ -36,15 +37,15 @@ beforeEach(() => {
   props = []; readWarnings = [];
 });
 
-// Courbe du patrimoine net : vrais calculs (js/features/net-history.js, js/screens/net-chart.js)
+// Courbe du patrimoine net : vrais calculs (js/features/net-history.ts, js/screens/net-chart.ts)
 const netG = () => {
   const g = { ...globals(), wealthProperties: wealth.wealthProperties, accShare: wealth.accShare, creditTotals: () => ({ myRemaining: 0 }),
     accFlows: () => [], loadWealth: () => [], crRead: () => [], saveSettings: () => {} };
-  const nh = loadClassic('js/features/net-history.js', { globals: g, exports: ['netSeries', 'netPeriodOf', 'NET_PERIODS', 'NET_PERIOD_LABEL', '_nhDate'] });
-  return { ...g, ...nh, ...loadClassic('js/screens/net-chart.js', { globals: { ...g, ...nh, _bindChartCursor: () => {} }, exports: ['netNow', 'netVarHTML', 'netCardHTML', 'netDecompHTML', 'bindNetCard'] }) };
+  const nh = loadClassic('js/features/net-history.ts', { globals: g, exports: ['netSeries', 'netPeriodOf', 'NET_PERIODS', 'NET_PERIOD_LABEL', '_nhDate'] });
+  return { ...g, ...nh, ...loadClassic('js/screens/net-chart.ts', { globals: { ...g, ...nh, _bindChartCursor: () => {} }, exports: ['netNow', 'netVarHTML', 'netCardHTML', 'netDecompHTML', 'bindNetCard'] }) };
 };
 describe('Analyse', () => {
-  const render = () => loadClassic('js/screens/analysis.js', { globals: netG(), exports: ['renderAnalysis'] }).renderAnalysis();
+  const render = () => loadClassic('js/screens/analysis.ts', { globals: netG(), exports: ['renderAnalysis'] }).renderAnalysis();
 
   it('la synthèse vient APRÈS la barre du haut (et non plus injectée avant elle)', () => {
     props = [prop()];
@@ -58,7 +59,7 @@ describe('Analyse', () => {
     expect(html.match(/Patrimoine net/g)).toHaveLength(1);
     expect(html.includes('Comptes financiers</div>')).toBe(false);
   });
-  const load = () => loadClassic('js/screens/analysis.js', { globals: netG(), exports: ['renderAnalysis', 'synSquarify', 'synTargetsData', 'synTargetsTotal', 'synMapItems', 'synTargetsDefined', 'synTargetsSuggest'] });
+  const load = () => loadClassic('js/screens/analysis.ts', { globals: netG(), exports: ['renderAnalysis', 'synSquarify', 'synTargetsData', 'synTargetsTotal', 'synMapItems', 'synTargetsDefined', 'synTargetsSuggest'] });
   it('carte Patrimoine : net, financier, immobilier et crédits (en % des actifs)', () => {
     props = [prop()];
     const html = render();
@@ -110,6 +111,46 @@ describe('Analyse', () => {
     const html = render();
     expect(html).toMatch(/class="syn-leg"[^>]*>\s*<i[^>]*><\/i><span class="syn-leg-n">Actions<\/span><span class="t-num"><b>\d+ %<\/b> <span class="t-sm">· 1000.00/);
     expect(html).not.toMatch(/syn-tm-b[^>]*>[^<]*<b>[^<]*<\/b><span>[^<]*·/);
+  });
+  it('carte : forme enregistrée (Blocs par défaut, Camembert, Barres), la légende suit sauf en barres', () => {
+    props = [prop()];
+    const html = render();
+    expect(html).toContain('class="syn-tm"');
+    expect(html).not.toContain('data-syn-chart');   // plus de pastilles : un bouton dans la barre du haut
+    // le bouton annonce la forme suivante
+    expect(html).toMatch(/<TOPBAR\/><div class="top-btn tap" id="js-syn-chart"[^>]*title="Afficher en camembert"[^>]*data-next="Camembert"/);
+    // Mêmes données, autre forme enregistrée dans les réglages
+    const mm = loadClassic('js/screens/analysis.ts', { globals: netG(), exports: ['renderAnalysis'] });
+    S.synChart = 'Camembert';
+    const pie = mm.renderAnalysis();
+    expect(pie).toContain('data-next="Barres"');
+    expect(pie).toContain('class="syn-pie"');
+    expect(pie).not.toContain('class="syn-tm"');
+    expect(pie).toContain('class="syn-legend"');
+    S.synChart = 'Barres';
+    const bars = mm.renderAnalysis();
+    expect(bars).toContain('data-next="Blocs"');
+    expect(bars).toContain('class="syn-bars"');
+    expect(bars).not.toContain('class="syn-legend"');
+    expect(bars).not.toContain('class="syn-tm"');
+    expect(bars).toMatch(/class="bar-name">Actions<\/span><span class="t-num"[^>]*><b>[\d.]+ %<\/b> <span class="t-sm">· 1000.00/);
+    S.synChart = 'inconnu';   // valeur illisible : retour aux blocs
+    const back = mm.renderAnalysis();
+    expect(back).toContain('class="syn-tm"');
+    expect(back).toContain('data-next="Camembert"');
+  });
+  it('le bouton de la barre du haut passe à la forme suivante en boucle, l\'enregistre et redessine l\'écran', () => {
+    props = [prop()];
+    const calls = [];
+    const g = { ...netG(), SCREEN_BIND: {}, bindDcaProjection: () => {}, saveSettings: () => calls.push('save'), renderScreen: () => calls.push('render') };
+    const m = loadClassic('js/screens/analysis.ts', { globals: g, exports: ['renderAnalysis'] });
+    const click = () => { const el = parseHTML(m.renderAnalysis()); g.SCREEN_BIND.analysis(el, 'analysis'); el.querySelector('#js-syn-chart').click(); };
+    click();
+    expect(S.synChart).toBe('Camembert');
+    expect(calls).toEqual(['save', 'render']);
+    click(); expect(S.synChart).toBe('Barres');
+    click(); expect(S.synChart).toBe('Blocs');
+    S.synChart = 'illisible'; click(); expect(S.synChart).toBe('Camembert');   // valeur inconnue = blocs, donc suivant = camembert
   });
   it('objectifs non définis (vides ou valeurs d\'origine 60/25/10/5) : pas de carte d\'écarts, un lien pour en fixer', () => {
     const m = load();
@@ -174,16 +215,16 @@ describe('notes sous le camembert des grandes classes (Accueil et Analyse)', () 
 });
 
 describe('Accueil', () => {
-  // Tuiles cliquables et bloc « À surveiller » : vrais modules (js/features/home-watch.js, js/screens/home-links.js) ;
-  // courbe et « Ce qui a changé » : vrais calculs (js/features/net-history.js, js/screens/net-chart.js)
+  // Tuiles cliquables et bloc « À surveiller » : vrais modules (js/features/home-watch.ts, js/screens/home-links.ts) ;
+  // courbe et « Ce qui a changé » : vrais calculs (js/features/net-history.ts, js/screens/net-chart.ts)
   let HW;
   const links = () => {
-    const hw = loadClassic('js/features/home-watch.js', { exports: ['HOME_WATCH', 'homeWatchItems'] });
+    const hw = loadClassic('js/features/home-watch.ts', { exports: ['HOME_WATCH', 'homeWatchItems'] });
     Object.assign(hw.HOME_WATCH, HW);
-    return loadClassic('js/screens/home-links.js', { globals: { ...globals(), ...hw }, exports: ['homeTilesHTML', 'homeWatchHTML', 'bindHomeLinks', 'homeReadWarningsHTML'] });
+    return loadClassic('js/screens/home-links.ts', { globals: { ...globals(), ...hw }, exports: ['homeTilesHTML', 'homeWatchHTML', 'bindHomeLinks', 'homeReadWarningsHTML'] });
   };
   beforeEach(() => { HW = {}; });
-  const render = () => loadClassic('js/screens/dashboard.js', { globals: { ...netG(), ...links() }, exports: ['renderDash'] }).renderDash();
+  const render = () => loadClassic('js/screens/dashboard.ts', { globals: { ...netG(), ...links() }, exports: ['renderDash'] }).renderDash();
 
   it('plus de camembert des grandes classes sur l\'accueil (il reste dans l\'Analyse) ; un lien ouvre l\'Analyse', () => {
     props = [prop()];
@@ -216,8 +257,8 @@ describe('Accueil', () => {
     expect(html).toContain(`data-wgo="immo"><span class="home-tile-k">Immobilier net</span><span class="home-tile-v t-num">${(wl.property - wl.debt).toFixed(2)}`);
   });
   it('crédits ou biens illisibles : avertissement dans la carte du patrimoine', () => {
-    const hw = loadClassic('js/features/home-watch.js', { exports: ['HOME_WATCH', 'homeWatchItems'] });
-    const mk = g => loadClassic('js/screens/home-links.js', { globals: { ...globals(), ...hw, ...g }, exports: ['homeReadWarningsHTML', 'homeReadWarnings'] });
+    const hw = loadClassic('js/features/home-watch.ts', { exports: ['HOME_WATCH', 'homeWatchItems'] });
+    const mk = g => loadClassic('js/screens/home-links.ts', { globals: { ...globals(), ...hw, ...g }, exports: ['homeReadWarningsHTML', 'homeReadWarnings'] });
     expect(mk({ crReadError: () => '' }).homeReadWarnings()).toEqual([]);
     const bad = mk({ crReadError: () => 'JSON invalide' });
     expect(bad.homeReadWarnings().map(w => w.go)).toEqual(['credits']);
@@ -250,8 +291,8 @@ describe('Accueil', () => {
   it('toucher une tuile ou un élément ouvre son module ; un compte précis s ouvre directement', () => {
     HW = { t: () => [{ level: 'info', text: 'PEA 5 ans', go: 'account', accountId: 'a' }] };
     const calls = [];
-    const L = loadClassic('js/screens/home-links.js', {
-      globals: { ...globals(), ...(() => { const hw = loadClassic('js/features/home-watch.js', { exports: ['HOME_WATCH', 'homeWatchItems'] }); Object.assign(hw.HOME_WATCH, HW); return hw; })(),
+    const L = loadClassic('js/screens/home-links.ts', {
+      globals: { ...globals(), ...(() => { const hw = loadClassic('js/features/home-watch.ts', { exports: ['HOME_WATCH', 'homeWatchItems'] }); Object.assign(hw.HOME_WATCH, HW); return hw; })(),
         runShortcut: k => calls.push(['module', k]), go: k => calls.push(['go', k, S.accountId]) },
       exports: ['bindHomeLinks'],
     });
@@ -303,7 +344,7 @@ describe('Accueil', () => {
 describe('Comptes : liste lisible', () => {
   it('part du financier légendée par groupe ; le type est porté par la pastille (sous-titre : tests/screens/accounts-sub.test.js)', async () => {
     const { readFileSync } = await import('node:fs');
-    const src = readFileSync('js/screens/accounts.js', 'utf8');
+    const src = readFileSync('src/js/screens/accounts.ts', 'utf8');
     expect(src).toContain('accTypeBadgeHTML(a.type,40)');
     expect(src).toContain('% du financier</span>');
   });

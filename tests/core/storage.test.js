@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import '../../utils.js';                         // expose globalThis.PU
+import '../../src/utils.ts';                         // expose globalThis.PU
 import { loadClassic } from '../helpers/load-classic.js';
 
-// localStorage factice (Map) : chaque test repart d'une instance neuve du vrai js/core/storage.js,
+// localStorage factice (Map) : chaque test repart d'une instance neuve du vrai js/core/storage.ts,
 // avec son propre S — le cache `_historyCache` du module ne fuit donc pas d'un test à l'autre.
 const EXPORTS = ['STORE_ACCOUNTS', 'STORE_SETTINGS', 'STORE_PRICES', 'STORE_HISTORY', 'STORE_WEALTH', 'STORE_LEGACY',
   'saveAccounts', 'saveSettings', 'saveData', 'loadData', 'savePrices', 'saveFxRates', 'loadPrices',
@@ -23,7 +23,7 @@ function fresh(extra = {}) {
     priceApiKey: '', fmpApiKey: '', lockEnabled: false, lockHash: '', lockSalt: '', lockBio: false, lockBioId: '',
     lockDelay: 60, lockFails: 0, lockUntil: 0,
   };
-  const api = loadClassic('js/core/storage.js', {
+  const api = loadClassic('js/core/storage.ts', {
     globals: {
       localStorage, S, PU: globalThis.PU,
       FX_RATES: { EUR: 1, USD: 1.08 }, _fxUpdatedAt: 1234,
@@ -122,6 +122,26 @@ describe('loadData', () => {
     api.loadData();
     expect(S.privacy).toBe(false);
     expect(S.lockDelay).toBe(0);
+  });
+  it('forme du graphique de la Synthèse : enregistrée, relue ; absente ou illisible, S reste inchangé', () => {
+    const a = fresh();
+    a.S.synChart = 'Camembert';
+    a.api.saveSettings();
+    expect(json(a.store, 'patrimoine-settings').synChart).toBe('Camembert');
+    const b = fresh();
+    for (const [k, v] of a.store) b.store.set(k, v);
+    b.api.loadData();
+    expect(b.S.synChart).toBe('Camembert');
+    // anciens réglages sans ce champ : rien n'est inventé (l'écran affiche alors les blocs)
+    const old = fresh();
+    old.store.set('patrimoine-settings', JSON.stringify({ theme: 'dark' }));
+    old.api.loadData();
+    expect(old.S.synChart).toBeUndefined();
+    // valeur d'un autre type (fichier abîmé ou édité) : ignorée
+    const bad = fresh();
+    bad.store.set('patrimoine-settings', JSON.stringify({ synChart: 42 }));
+    bad.api.loadData();
+    expect(bad.S.synChart).toBeUndefined();
   });
   it('les raccourcis de la barre du bas passent par sanitizeNavItems', () => {
     const { api, store, S } = fresh();
@@ -341,6 +361,25 @@ describe('regroupement de l’écran Comptes', () => {
     for (const saved of [{}, { accountsGroupBy: 'autre' }, { accountsGroupBy: 42 }]) {
       store.set(api.STORE_SETTINGS, JSON.stringify(saved)); S.accountsGroupBy = 'type'; api.loadData();
       expect(S.accountsGroupBy).toBe('type');
+    }
+  });
+});
+
+describe('palier de patrimoine (confettis)', () => {
+  it('enregistré avec sa devise et relu', () => {
+    const { api, store, S } = fresh();
+    S.milestone = 150000; S.milestoneCcy = 'EUR'; api.saveSettings();
+    expect(json(store, api.STORE_SETTINGS)).toMatchObject({ milestone: 150000, milestoneCcy: 'EUR' });
+    S.milestone = undefined; S.milestoneCcy = undefined; api.loadData();
+    expect(S).toMatchObject({ milestone: 150000, milestoneCcy: 'EUR' });
+  });
+  it('absent, incomplet ou illisible : aucun palier retenu (le prochain passage ne fête rien)', () => {
+    const { api, store, S } = fresh();
+    for (const saved of [{}, { milestone: 1000 }, { milestoneCcy: 'EUR' }, { milestone: '1000', milestoneCcy: 'EUR' },
+      { milestone: -5, milestoneCcy: 'EUR' }, { milestone: null, milestoneCcy: 'EUR' }, { milestone: 1000, milestoneCcy: 3 }]) {
+      store.set(api.STORE_SETTINGS, JSON.stringify(saved)); S.milestone = undefined; S.milestoneCcy = undefined; api.loadData();
+      expect(S.milestone).toBeUndefined();
+      expect(S.milestoneCcy).toBeUndefined();
     }
   });
 });

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadClassic } from '../helpers/load-classic.js';
 
 const SVC = { etoro: { label: 'eToro' } };
-const make = (accounts, HOME_WATCH) => loadClassic('js/screens/linked.js', {
+const make = (accounts, HOME_WATCH) => loadClassic('js/screens/linked.ts', {
   globals: { S: { accounts }, esc: s => String(s), timeSince: () => 'il y a 5 min', LINKED_SERVICES: SVC,
     linkedService: a => (a && a.sync && SVC[a.sync.provider]) || null, ...(HOME_WATCH ? { HOME_WATCH } : {}) },
   exports: ['linkedChipHTML'],
@@ -35,8 +35,8 @@ describe('compte lié : écran', () => {
 describe('compte lié : saisie de la clé', () => {
   it('l utilisateur est prévenu que la clé passe par le proxy des cours, sans y être gardée', async () => {
     const { readFileSync } = await import('node:fs');
-    // texte par défaut de la fenêtre (js/screens/linked.js) et texte d'eToro ; Kraken : la clé privée ne quitte pas l'appareil
-    const screen = readFileSync('js/screens/linked.js', 'utf8'), etoro = readFileSync('js/services/etoro.js', 'utf8'), kraken = readFileSync('js/services/kraken.js', 'utf8');
+    // texte par défaut de la fenêtre (js/screens/linked.ts) et texte d'eToro ; Kraken : la clé privée ne quitte pas l'appareil
+    const screen = readFileSync('src/js/screens/linked.ts', 'utf8'), etoro = readFileSync('src/js/services/etoro.ts', 'utf8'), kraken = readFileSync('src/js/services/kraken.ts', 'utf8');
     expect(screen).toContain("Ta clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder");
     expect(etoro).toContain('le proxy des cours la transmet à eToro sans la garder');
     expect(kraken).toContain('La clé privée ne quitte jamais ton téléphone');

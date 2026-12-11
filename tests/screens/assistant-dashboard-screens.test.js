@@ -3,7 +3,7 @@ import { loadClassic } from '../helpers/load-classic.js';
 import { appFmt } from '../helpers/app-fmt.js';
 import { parseHTML } from '../helpers/mini-dom.js';
 
-// Écrans Assistant (js/screens/assistant.js) et Accueil (js/screens/dashboard.js) : le HTML réellement produit est parsé,
+// Écrans Assistant (js/screens/assistant.ts) et Accueil (js/screens/dashboard.ts) : le HTML réellement produit est parsé,
 // les clics rejoués. Le moteur d'analyse, le patrimoine et les cartes de l'accueil sont des doublons enregistreurs.
 
 const hold = (o = {}) => ({ id: 'h1', ticker: 'AIR', name: 'Airbus', quantity: 1, transactions: [{ type: 'BUY', qty: 1, price: 10, date: '2024-01-01' }], ...o });
@@ -17,7 +17,7 @@ function makeAssistant({ recos = [], accounts, openHoldingsDefined = true } = {}
     moduleBarHTML: (id, sub) => `<div class="mod-bar" data-mod="${id}"><div id="js-back" class="tap"></div><span>${sub}</span></div>`,
   };
   if (openHoldingsDefined) g.openHoldings = hs => (hs || []).filter(h => (+h.quantity || 0) > 0);
-  const m = loadClassic('js/screens/assistant.js', { globals: g, exports: ['renderAssistant'] });
+  const m = loadClassic('js/screens/assistant.ts', { globals: g, exports: ['renderAssistant'] });
   const t = { S, g, calls, ...m };
   t.mount = () => { t.el = parseHTML(m.renderAssistant()); g.SCREEN_BIND.assistant(t.el, 'assistant'); return t; };
   return t;
@@ -124,14 +124,14 @@ function makeDash({ S: s = {}, wl = { gross: 1000, net: 800 }, ns = { id: 'ns' }
     esc: x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
     wealthNow: vi.fn(() => wl), netNow: vi.fn(() => ns), netVarHTML: () => '<div class="net-var"></div>', netCardHTML: () => '<div class="net-card"></div>', netDecompHTML: () => '<div class="net-decomp"></div>',
     homeReadWarningsHTML: () => '<div class="read-warn"></div>', homeTilesHTML: () => '<div class="tiles"></div>', homeWatchHTML: () => '<div class="home-watch"></div>',
-    timeSince: () => 'il y a 3 min', bindHomeLinks: rec('bindHomeLinks'), bindNetCard: rec('bindNetCard'),
+    timeSince: () => 'il y a 3 min', bindHomeLinks: rec('bindHomeLinks'), bindNetCard: rec('bindNetCard'), checkMilestone: rec('checkMilestone'),
     renderTopBar: html => `<div class="top-bar">${html}</div>`, go: rec('go'), openWatchModal: rec('openWatchModal'), renderScreen: rec('renderScreen'),
     haptic: rec('haptic'), openConfirm: (msg, cb) => confirms.push({ msg, cb }), saveAccounts: rec('saveAccounts'), refreshMain: rec('refreshMain'), toast: rec('toast'), togglePrivacy: rec('togglePrivacy'),
     document: { getElementById: id => (id === 'js-fresh-dot' ? dot : null) },
     clearInterval: vi.fn(h => { calls.push(['clearInterval', h]); }), setInterval: vi.fn((fn, ms) => { intervals.push({ fn, ms }); return 'tm' + intervals.length; }),
     Date: class extends Date { static now() { return now; } },
   };
-  const m = loadClassic('js/screens/dashboard.js', { globals: g, exports: ['renderDash', 'renderWatchlistCard'] });
+  const m = loadClassic('js/screens/dashboard.ts', { globals: g, exports: ['renderDash', 'renderWatchlistCard'] });
   const t = { S, g, calls, confirms, intervals, dot, ...m, names: () => calls.map(c => c[0]) };
   t.mount = () => { t.el = parseHTML(m.renderDash()); g.SCREEN_BIND.dashboard(t.el, 'dashboard'); return t; };
   return t;
@@ -234,6 +234,10 @@ describe('écran Accueil : binding', () => {
     expect(t.names()).toEqual(expect.arrayContaining(['bindHomeLinks', 'bindNetCard']));
     expect(t.calls.find(c => c[0] === 'bindHomeLinks')[1]).toBe(t.el);
     expect(t.calls.find(c => c[0] === 'bindNetCard')[1]).toBe(t.el);
+  });
+  it('vérifie à chaque rendu si un nouveau palier de patrimoine est franchi', () => {
+    const t = makeDash().mount();
+    expect(t.names().filter(n => n === 'checkMilestone')).toHaveLength(1);
   });
   it('confidentialité, ajout de suivi', () => {
     const t = makeDash({ S: { watchlist: [W()] } }).mount();

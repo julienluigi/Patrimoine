@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { loadClassic } from '../helpers/load-classic.js';
 import { parseHTML, El } from '../helpers/mini-dom.js';
 
-// Comptes liés (js/screens/linked.js) : écran du compte lié (lecture seule), fenêtre « Mise à jour automatique » (choix du service, clé,
+// Comptes liés (js/screens/linked.ts) : écran du compte lié (lecture seule), fenêtre « Mise à jour automatique » (choix du service, clé,
 // synchro, suppression), intégration à la création de compte, « À surveiller ». Les éléments de la page sont des El (mini-dom) créés à la demande.
 
 function make({ accounts, withWallet = false, keys = {}, syncResult = true, kraken = false, dirty = false } = {}) {
@@ -38,7 +38,7 @@ function make({ accounts, withWallet = false, keys = {}, syncResult = true, krak
     registerModal: rec('registerModal'), HOME_WATCH: {}, _menuAccId: null, _accDraft: false,
   };
   if (withWallet) g.openWalletSheet = rec('openWalletSheet');
-  const m = loadClassic('js/screens/linked.js', { globals: g, exports: ['linkedChipHTML', 'bindLinkedAccount', 'openLinkedSheet', 'closeLinkedSheet', 'submitLinkedSheet', 'linkedCreateFromPreview',
+  const m = loadClassic('js/screens/linked.ts', { globals: g, exports: ['linkedChipHTML', 'bindLinkedAccount', 'openLinkedSheet', 'closeLinkedSheet', 'submitLinkedSheet', 'linkedCreateFromPreview',
     'linkedAccReset', 'linkedDetach', 'linkedDetachConfirm', 'linkedMenuSync', 'linkedIsAuto', 'linkedReplaceHint', 'cur: () => _ls', 'setMenu: v => { _menuAccId = v; }'] });
   const t = { S, g, calls, reg, byId, svc, keyStore, timers, guard, ...m, names: () => calls.map(c => c[0]), shown: () => byId('ls-sheet').classList.contains('show') };
   t.hidden = id => byId(id).classList.contains('hidden');

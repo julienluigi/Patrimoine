@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadClassic } from '../helpers/load-classic.js';
 
-// Adresses crypto en self-custody (js/services/wallet.js) : détection, lecture des réponses, alignement des positions, synchro.
+// Adresses crypto en self-custody (js/services/wallet.ts) : détection, lecture des réponses, alignement des positions, synchro.
 const EXP = ['WALLET_CHAINS', 'WALLET_EVM_NETS', 'WALLET_MIN_USD', 'walletDetectChain', 'walletParseBlockscout', 'walletParseEvmRpc', 'walletEvmBatch', 'walletFrozen', 'walletAddressError', 'walletSameAddress', 'walletShort', 'walletUnits',
   'walletParseBtc', 'walletParseSol', 'walletMerge', 'walletTicker', 'walletApply', 'walletSyncAccount', 'walletErrorText'];
-const load = (globals = {}) => loadClassic('js/services/wallet.js', { globals, exports: EXP });
+const load = (globals = {}) => loadClassic('js/services/wallet.ts', { globals, exports: EXP });
 const W = load();
-const PU = loadClassic('utils.js', { exports: ['PU'] }).PU;
+const PU = loadClassic('utils.ts', { exports: ['PU'] }).PU;
 const recalc = h => PU.recalcHolding(h, { EUR: 1, USD: 1 }, 'EUR');
 const TODAY = '2026-12-02';
 const BTC = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', ETH = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', SOL = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
@@ -273,7 +273,7 @@ describe('adresse 0x : tous les réseaux EVM par le proxy des cours', () => {
   const mk = fetch => load({ fetch, PROXY_URL: 'https://proxy.test/', AbortSignal: { timeout: () => undefined }, recalcHolding: recalc, accTotal: a => a.holdings.reduce((s, h) => s + h.value, 0), CG_IDS: {}, SECURITIES_DB: {} });
   const ok = j => ({ ok: true, status: 200, json: async () => j });
   it('lecture Ankr : ETH additionné entre réseaux (Linea compris), monnaies natives et jetons, clés communes avec la lecture réseau par réseau', () => {
-    const M = loadClassic('js/services/wallet.js', { exports: ['walletParseAnkr', 'walletNetLabel'] });
+    const M = loadClassic('js/services/wallet.ts', { exports: ['walletParseAnkr', 'walletNetLabel'] });
     const p = M.walletParseAnkr(ankr);
     expect(p.assets.map(a => [a.key, a.net, a.qty, a.price])).toEqual([['eth', 'eth', 0.4, 3000], ['eth', 'linea', 0.1, 3000], ['avax', 'avalanche', 2, 30], ['arb:0xaf88d065e77c8cc2239327c5edb3a432268e5831', 'arb', 30, 1]]);
     expect(p.found).toEqual(['eth', 'linea', 'avalanche', 'arb']);

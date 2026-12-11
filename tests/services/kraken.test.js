@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
 import { loadClassic } from '../helpers/load-classic.js';
 
-// Kraken (js/services/kraken.js) : codes d'actifs, soldes, cours, signature calculée sur l'appareil, erreurs, synchro.
-const linked = loadClassic('js/services/linked.js', { globals: { S: { accounts: [] } }, exports: ['linkedApplyQty', 'LINKED_SERVICES'] });
+// Kraken (js/services/kraken.ts) : codes d'actifs, soldes, cours, signature calculée sur l'appareil, erreurs, synchro.
+const linked = loadClassic('js/services/linked.ts', { globals: { S: { accounts: [] } }, exports: ['linkedApplyQty', 'LINKED_SERVICES'] });
 
 function load(extra = {}) {
   const LINKED_SERVICES = {};
@@ -11,7 +11,7 @@ function load(extra = {}) {
     _dayKey: () => '2026-12-10', accTotal: acc => (acc.holdings || []).reduce((s, h) => s + (h.currentPrice || 0) * h.transactions.reduce((q, t) => q + (t.type === 'BUY' ? t.qty : -t.qty), 0), 0),
     saveData: vi.fn(), toast: vi.fn(), recalcHolding: h => { h.quantity = h.transactions.reduce((q, t) => q + (t.type === 'BUY' ? t.qty : -t.qty), 0); },
     crypto: webcrypto, ...extra };
-  const m = loadClassic('js/services/kraken.js', { globals: g, exports: ['krakenAssetCode', 'krakenParseBalances', 'krakenPriceOf', 'krakenName', 'krakenSign', 'krakenNonce',
+  const m = loadClassic('js/services/kraken.ts', { globals: g, exports: ['krakenAssetCode', 'krakenParseBalances', 'krakenPriceOf', 'krakenName', 'krakenSign', 'krakenNonce',
     'krakenErrorFrom', 'krakenApply', 'krakenSync', 'krakenSecretOk'] });
   return { ...m, g, LINKED_SERVICES };
 }
