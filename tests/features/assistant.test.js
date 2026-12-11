@@ -110,6 +110,25 @@ describe('analyzePortfolio — autres règles', () => {
   });
 });
 
+describe('constats, pas conseils (11/12/2026)', () => {
+  // Une recommandation personnalisée sur des instruments financiers relève du conseil en investissement (statut CIF) :
+  // les textes décrivent la situation, ils ne disent jamais quoi faire.
+  const ACTION_WORDS = /envisag|vous pourriez|réévaluez|allégez|alléger|diversifiez|investir|sécuriser|arbitrage|multiplier/i;
+  it('aucun détail ne propose une action', () => {
+    const r = analyzePortfolio(pf([
+      mk('A', 7000, { sector: 'Tech', country: 'USA', currency: 'USD', pnlPct: -35 }),
+      mk('B', 2000, { sector: 'Tech', country: 'USA', currency: 'USD', pnlPct: 80 }),
+      mk('C', 3000, { type: 'Cash' }),
+    ]));
+    expect(r.length).toBeGreaterThan(4);
+    r.forEach(x => expect(x.detail).not.toMatch(ACTION_WORDS));
+  });
+  it('surexposition : le constat chiffre l effet d une baisse de 20 % du titre', () => {
+    const r = analyzePortfolio(pf([mk('A', 50), mk('B', 50)]));
+    expect(r.find(x => x.sev === 3).detail).toContain("l'ensemble perdrait environ 10 %");
+  });
+});
+
 describe('assistantAlertCount (pastille ✨)', () => {
   beforeEach(() => { for (const k of Object.keys(GS)) delete GS[k]; });
   it('0 si l\'assistant est désactivé', () => {
