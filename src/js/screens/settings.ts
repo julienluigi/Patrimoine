@@ -84,6 +84,7 @@ function renderSettings() {
       <div class="flex1 col gap4"><div class="s-name">Exporter CSV</div><div class="s-sub">Tout au format de l'import : à retoucher dans un tableur, puis réimporter</div></div>
     </div>
   </div>
+  ${typeof abroadSettingsRowHTML==='function'?abroadSettingsRowHTML():''}
   <div class="s-section">Stockage</div>
   <div class="s-group">
     <div class="s-item tap" id="js-export-btn">
@@ -422,6 +423,7 @@ SCREEN_BIND.settings = function (el, id) {
     });
     el.querySelector<HTMLDivElement>('#js-csv-btn')?.addEventListener('click',()=>document.getElementById('csv-file').click());
     el.querySelector<HTMLDivElement>('#js-csv-export-btn')?.addEventListener('click',()=>exportCsvFull());
+    el.querySelector<HTMLDivElement>('#js-abroad-row')?.addEventListener('click',()=>{ if(typeof openAbroad==='function') openAbroad(); });   // comptes à l'étranger (js/screens/abroad.ts)
     el.querySelectorAll<HTMLDivElement>('[data-cur]').forEach(b=>b.addEventListener('click',()=>{
       S.currency=b.dataset.cur!;
       el.querySelectorAll<HTMLDivElement>('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===S.currency));
