@@ -55,7 +55,7 @@ describe('tiroir : contenu normal', () => {
   it('actions (masquer, actualiser, réglages) puis écrans (onglets, DCA, ordres, non synchro, immo) + personnalisation', () => {
     const t = make(); t.renderDrawer();
     const keys = [...t.html().matchAll(/data-dkey="(\w+)"/g)].map(m => m[1]);
-    expect(keys).toEqual(['privacy', 'refresh', 'settings', 'dashboard', 'comptes', 'recherche', 'analysis', 'dca', 'orders', 'stale', 'immo']);
+    expect(keys).toEqual(['privacy', 'refresh', 'settings', 'dashboard', 'comptes', 'recherche', 'analysis', 'dca', 'orders', 'stale', 'immo', 'guide']);
     expect(t.html()).toContain('id="js-drawer-edit"');
     expect(t.html()).toContain('id="js-drawer-close"');
   });
@@ -116,6 +116,17 @@ describe('ouverture / fermeture', () => {
     expect(t.els.drawer.classList.contains('show')).toBe(false);
     t.docH.click({ target: { closest: sel => (sel === '#js-burger-btn' ? {} : null) } });
     expect(t.els.drawer.classList.contains('show')).toBe(true);
+  });
+  it('le bouton « ? » de n\'importe quel écran ouvre le guide (si le module est chargé), sans ouvrir le tiroir', () => {
+    const t = make();
+    const opened = [];
+    globalThis.openGuide = () => opened.push(1);
+    try {
+      t.docH.click({ target: { closest: sel => (sel === '.help-btn' ? {} : null) } });
+    } finally { delete globalThis.openGuide; }
+    expect(opened).toEqual([1]);
+    expect(t.els.drawer.classList.contains('show')).toBe(false);
+    expect(() => t.docH.click({ target: { closest: sel => (sel === '.help-btn' ? {} : null) } })).not.toThrow();
   });
 });
 
