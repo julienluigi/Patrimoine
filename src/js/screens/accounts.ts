@@ -27,7 +27,7 @@ function accGroup(a: AppAccount) {
   const t = (a.type || '').toLowerCase();
   if (/courant/.test(t)) return 'courant';
   if (/\b(livret|ldds|lep|pel|cel)\b|à terme|épargne suisse/.test(t)) return 'livret';
-  if (/assurance|pilier|retraite|\bper\b|épargne salariale/.test(t)) return 'retraite';
+  if (/assurance|pilier|libre passage|retraite|\bper\b|épargne salariale/.test(t)) return 'retraite';
   return 'bourse';
 }
 // Total d'un groupe (ma part, hors observateurs) et part du financier
