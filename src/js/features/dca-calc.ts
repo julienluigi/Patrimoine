@@ -272,7 +272,7 @@ function dcaMigrate(d: DcaState | DcaLegacyState, today: string): DcaState {
 // ═══════════════════════════════════════════════
 // DCA saisi → message d'erreur ou null. accounts : comptes existants (chaque ligne doit en viser un).
 function dcaProgramError(p: Omit<DcaProgram, 'id'>, accounts: readonly { id: string }[]) {
-  if (!String(p.name || '').trim()) return 'Donne un nom au DCA';
+  if (!String(p.name || '').trim()) return "Donne un nom à l'investissement programmé";
   if (!DCA_FREQS[p.freq]) return 'Choisis une fréquence';
   if (_dcaWeekly(p.freq) ? !(Number.isInteger(p.day) && p.day >= 1 && p.day <= 7) : !(Number.isInteger(p.day) && p.day >= 1 && p.day <= 31))
     return _dcaWeekly(p.freq) ? 'Choisis le jour de la semaine' : 'Jour du mois entre 1 et 31';
@@ -301,10 +301,10 @@ function dcaDataError(d: Partial<DcaState> | null | undefined) {
   if (d === null || d === undefined) return null;
   if (typeof d !== 'object' || Array.isArray(d)) return 'format inattendu';
   const programs = d.programs === undefined ? [] : d.programs, goals = d.goals === undefined ? [] : d.goals;
-  if (!Array.isArray(programs)) return 'liste des DCA attendue';
+  if (!Array.isArray(programs)) return 'liste des investissements programmés attendue';
   if (!Array.isArray(goals)) return 'liste des objectifs attendue';
   for (const [i, p] of programs.entries()) {
-    const at = `DCA n°${i + 1}`;
+    const at = `Investissement programmé n°${i + 1}`;
     if (!p || typeof p !== 'object') return `${at} invalide`;
     if (typeof p.id !== 'string' || !p.id) return `${at} : identifiant invalide`;
     if (!DCA_FREQS[p.freq]) return `${at} : fréquence invalide`;
