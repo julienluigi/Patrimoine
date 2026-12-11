@@ -55,6 +55,7 @@ function renderSettings() {
       <input class="s-input" id="js-name" value="${esc(S.user.name)}" placeholder="Votre nom">
     </div>
   </div>
+  ${typeof familyFileSettingsRowHTML==='function'?familyFileSettingsRowHTML():''}
   <div class="s-section">Données</div>
   <div class="s-group">
     <div class="s-item tap" id="js-demo-row">
@@ -366,6 +367,7 @@ function renderSettings() {
 
 
 SCREEN_BIND.settings = function (el, id) {
+    el.querySelector<HTMLDivElement>('#js-proches-row')?.addEventListener('click',()=>{ if(typeof openFamilyFile==='function') openFamilyFile(); });   // dossier pour mes proches (js/screens/family-file.ts)
     // Retirer le badge de logs sur tous les boutons ⚙
     document.querySelectorAll<HTMLElement>('.log-badge').forEach(b => b.remove());
     el.querySelector<HTMLElement>('#js-back')?.addEventListener('click',back);
