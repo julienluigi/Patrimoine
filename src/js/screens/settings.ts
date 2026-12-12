@@ -327,6 +327,7 @@ function renderSettings() {
       <div class="cur-opts">
         <div class="cur-opt tap ${S.currency==='EUR'?'on':''}" data-cur="EUR">EUR</div>
         <div class="cur-opt tap ${S.currency==='USD'?'on':''}" data-cur="USD">USD</div>
+        <div class="cur-opt tap ${S.currency==='CHF'?'on':''}" data-cur="CHF">CHF</div>
       </div>
     </div>
     <div class="s-item stack">
@@ -423,7 +424,16 @@ SCREEN_BIND.settings = function (el, id) {
     el.querySelector<HTMLDivElement>('#js-csv-btn')?.addEventListener('click',()=>document.getElementById('csv-file').click());
     el.querySelector<HTMLDivElement>('#js-csv-export-btn')?.addEventListener('click',()=>exportCsvFull());
     el.querySelectorAll<HTMLDivElement>('[data-cur]').forEach(b=>b.addEventListener('click',()=>{
+      const prevCcy=S.currency||'EUR';
       S.currency=b.dataset.cur!;
+      // Historique du patrimoine net (relevés sans devise) : converti au taux du jour, sinon la courbe sauterait
+      if(prevCcy!==S.currency&&!S.isDemo){ const k=(FX_RATES[S.currency]||1)/(FX_RATES[prevCcy]||1); saveWealth(loadWealth().map(w=>({...w,v:+(w.v*k).toFixed(2)}))); }
+      // Valeurs converties tout de suite avec les taux connus (sinon seulement à la prochaine actualisation des cours :
+      // les montants gardaient leurs chiffres avec le nouveau symbole), comme après une mise à jour des taux
+      S.accounts.forEach(acc=>{
+        (acc.holdings||[]).forEach(h=>{ h.valueRef=+toRefCcy(h.value||0,h.currency).toFixed(2); h.pnlRef=+toRefCcy(h.pnl||0,h.currency).toFixed(2); });
+        acc.value=accTotal(acc);
+      });
       el.querySelectorAll<HTMLDivElement>('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===S.currency));
       refreshMain();
       toast('Devise : '+S.currency);
