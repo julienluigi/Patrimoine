@@ -300,7 +300,7 @@ function renderDcaProjection(monthly: number) {
   </div>
   <div class="t-sm px" style="padding:12px 20px">Rendements annuels effectifs. Liquidités : ${set.rl} %. Autres actifs : prudent ${Math.max(DCA_RETURN_MIN, set.rr - 3)} %, central ${set.rr} %, optimiste ${set.rr + 3} %.
   Les liquidités comprennent le cash non investi et les positions de type Cash. Les comptes observateurs et l'immobilier sont exclus.
-  Les DCA actifs aujourd'hui, ramenés au mois, sont maintenus constants et investis dans les autres actifs en fin de mois.
+  Les investissements programmés actifs aujourd'hui, ramenés au mois, restent constants et investis dans les autres actifs en fin de mois.
   Ni frais, ni fiscalité, ni inflation : simulation, pas prévision. Hypothèses enregistrées sur cet appareil, séparément en démo et en réel.</div>
   ${goals}<div style="height:24px"></div>`;
 }
