@@ -32,8 +32,8 @@ function _rpQuestionHTML(step: number) {
   const d = _rp.draft;
   let body = '';
   if (step === 0) {
-    body = `<h2 class="rp-q">Quelle est ton année de naissance ?</h2>
-      <p class="t-sm rp-why">Plus on approche de la retraite, moins on garde d'actifs risqués : l'âge plafonne ton profil.</p>
+    body = `<h2 class="rp-q">Quelle est votre année de naissance ?</h2>
+      <p class="t-sm rp-why">Plus on approche de la retraite, moins on garde d'actifs risqués : l'âge plafonne votre profil.</p>
       <input class="form-input rp-input" id="rp-year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="ex : 1985" value="${d.birthYear || ''}">`;
   } else if (step <= 3) {
     const q = RISK_QUESTIONS[step - 1], cur = d[q.key];
@@ -41,8 +41,8 @@ function _rpQuestionHTML(step: number) {
       <div class="rp-opts" role="radiogroup">${q.options.map(([t, s], i) => `<label class="rp-opt${cur === i ? ' on' : ''}">
         <input type="radio" name="rp-${q.key}" value="${i}" ${cur === i ? 'checked' : ''}><span><b>${esc(t)}</b><span class="t-sm">${esc(s)}</span></span></label>`).join('')}</div>`;
   } else {
-    body = `<h2 class="rp-q">Combien dépenses-tu par mois, environ ?</h2>
-      <p class="t-sm rp-why">Loyer ou crédit, courses, factures… Sert à vérifier ton épargne de précaution (3 à 6 mois de dépenses). Facultatif.</p>
+    body = `<h2 class="rp-q">Combien dépensez-vous par mois, environ ?</h2>
+      <p class="t-sm rp-why">Loyer ou crédit, courses, factures… Sert à vérifier votre épargne de précaution (3 à 6 mois de dépenses). Facultatif.</p>
       <input class="form-input rp-input" id="rp-spend" type="number" inputmode="decimal" min="0" step="50" placeholder="ex : 2500" value="${d.spending != null ? d.spending : ''}">`;
   }
   return `${_rpProgress(step)}${body}
@@ -62,12 +62,12 @@ function _rpColor(k: string) {
 
 function _rpResultHTML(rec: RiskAnswers, saved: boolean) {
   const r = riskProfileResult(rec, _rpToday()), alloc = riskAllocation(r.profile.id);
-  const why = r.reason === 'age' ? `Tes réponses donnaient <b>${r.scored.label}</b> ; à ${r.age} ans, on garde au plus <b>${r.cap} %</b> d'actifs risqués (règle « 110 − âge »).`
-    : r.reason === 'horizon' ? `Tes réponses donnaient <b>${r.scored.label}</b> ; comme tu peux avoir besoin de cet argent d'ici 2 ans, on reste prudent.` : '';
+  const why = r.reason === 'age' ? `Vos réponses donnaient <b>${r.scored.label}</b> ; à ${r.age} ans, on garde au plus <b>${r.cap} %</b> d'actifs risqués (règle « 110 − âge »).`
+    : r.reason === 'horizon' ? `Vos réponses donnaient <b>${r.scored.label}</b> ; comme vous pouvez avoir besoin de cet argent d'ici 2 ans, on reste prudent.` : '';
   const scale = RISK_PROFILES.map(p => `<span class="${p.id === r.profile.id ? 'on' : ''}">${p.label}</span>`).join('');
   const custom = saved && synTargetsDefined(S.targets) && !riskIsSuggested(S.targets, r.profile.id);
   return `<div class="wl-card">
-      <div class="t-sm">Ton profil</div>
+      <div class="t-sm">Votre profil</div>
       <div class="rp-profile">${r.profile.label}</div>
       <div class="rp-scale">${scale}</div>
       <p class="rp-text">${r.profile.text}${why ? '<br>' + why : ''}</p>
@@ -77,7 +77,7 @@ function _rpResultHTML(rec: RiskAnswers, saved: boolean) {
       ${_rpAllocRows(alloc)}
     </div>
     <div class="px" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-      ${custom ? '<div class="t-sm" style="text-align:center">Ton allocation cible actuelle est personnalisée.</div>' : ''}
+      ${custom ? '<div class="t-sm" style="text-align:center">Votre allocation cible actuelle est personnalisée.</div>' : ''}
       <button class="rp-btn" id="rp-apply">${saved && !custom && synTargetsDefined(S.targets) ? 'Allocation cible déjà appliquée ✓' : 'Utiliser cette allocation cible'}</button>
       <button class="syn-link" id="rp-custom" style="min-height:44px">Je préfère la personnaliser</button>
       ${saved ? '<button class="syn-link" id="rp-restart" style="min-height:44px;color:var(--text2)">Refaire le questionnaire</button>' : ''}
@@ -93,9 +93,9 @@ function renderProfile() {
   if (_rp.step === _RP_STEPS) return head + _rpResultHTML(_rp.draft as RiskAnswers, false);
   if (rec) return head + _rpResultHTML(rec, true);
   return head + `<div class="px rp-wrap">
-    <h2 class="rp-q">Quel investisseur es-tu ?</h2>
-    <p class="rp-text">5 questions, une minute : ton âge, quand tu auras besoin de ton argent et comment tu vis les baisses. On en déduit ton profil et une <b>allocation cible</b> conseillée, que tu peux ensuite personnaliser.</p>
-    <p class="t-sm">Pas de question de connaissances : seulement ta tolérance au risque.</p>
+    <h2 class="rp-q">Quel investisseur êtes-vous ?</h2>
+    <p class="rp-text">5 questions, une minute : votre âge, quand vous aurez besoin de votre argent et comment vous vivez les baisses. On en déduit votre profil et une <b>allocation cible</b> conseillée, que vous pouvez ensuite personnaliser.</p>
+    <p class="t-sm">Pas de question de connaissances : seulement votre tolérance au risque.</p>
     <button class="rp-btn" id="rp-start" style="margin-top:16px;width:100%">Commencer</button>
     <button class="syn-link" id="rp-basics" style="display:block;margin:14px auto 0;min-height:44px">Lire d'abord les règles de base</button></div>`;
 }
@@ -107,12 +107,12 @@ function _rpReadStep(el: HTMLElement) {
     const y = Number((el.querySelector<HTMLInputElement>('#rp-year')?.value || '').trim());
     d.birthYear = Number.isInteger(y) && y > 0 ? y : undefined;
     const now = Number(_rpToday().slice(0, 4));
-    return d.birthYear && d.birthYear >= now - 110 && d.birthYear <= now - 15 ? '' : 'Indique ton année de naissance (4 chiffres)';
+    return d.birthYear && d.birthYear >= now - 110 && d.birthYear <= now - 15 ? '' : 'Indiquez votre année de naissance (4 chiffres)';
   }
   if (step <= 3) {
     const q = RISK_QUESTIONS[step - 1], c = el.querySelector<HTMLInputElement>(`input[name="rp-${q.key}"]:checked`);
     if (c) d[q.key] = Number(c.value);
-    return Number.isInteger(d[q.key]) ? '' : 'Choisis une réponse';
+    return Number.isInteger(d[q.key]) ? '' : 'Choisissez une réponse';
   }
   const raw = (el.querySelector<HTMLInputElement>('#rp-spend')?.value || '').trim().replace(',', '.');
   if (!raw) { delete d.spending; return ''; }
@@ -157,7 +157,7 @@ SCREEN_BIND.profile = function (el) {
       _rpSave(rec); S.targets = { ...riskAllocation(id), set: true }; saveData(); finish();
       toast('Allocation cible enregistrée ✓'); go('analysis');
     };
-    if (synTargetsDefined(S.targets) && !riskIsSuggested(S.targets, id)) openConfirm("Remplacer ton allocation cible actuelle par celle conseillée ?", apply, 'Remplacer');
+    if (synTargetsDefined(S.targets) && !riskIsSuggested(S.targets, id)) openConfirm("Remplacer votre allocation cible actuelle par celle conseillée ?", apply, 'Remplacer');
     else apply();
   });
   el.querySelector<HTMLButtonElement>('#rp-custom')?.addEventListener('click', () => {
@@ -188,16 +188,16 @@ function renderBasics() {
   const pyramid = pyr.levels.map((l, i) => `<div class="rp-pyr-lvl" style="width:${widths[i]}%;background:${colors[i]}">
       <b>${l.label} · ${pyr.total > 0 ? l.pct.toFixed(0) + ' %' : '—'}</b><span>${l.desc}</span>${pyr.total > 0 ? `<span class="t-num">${masked(l.value)}</span>` : ''}</div>`).join('');
   const warns = rules.filter(r => r.ok === false).length;
-  return backBarHTML('Retour') + `<div class="module-sub" style="padding-top:4px"><b style="font-size:20px;color:var(--text)">Les règles de base</b><br>${warns ? `${warns} point${warns > 1 ? 's' : ''} à surveiller` : 'Ton patrimoine respecte les règles de base'}</div>
+  return backBarHTML('Retour') + `<div class="module-sub" style="padding-top:4px"><b style="font-size:20px;color:var(--text)">Les règles de base</b><br>${warns ? `${warns} point${warns > 1 ? 's' : ''} à surveiller` : 'Votre patrimoine respecte les règles de base'}</div>
     <div class="syn-card">
-      <div class="syn-label">Ton patrimoine face aux règles</div>
+      <div class="syn-label">Votre patrimoine face aux règles</div>
       ${rules.map(r => `<div class="rp-rule">${_rpRuleIcon(r.ok)}<span><b>${esc(r.title)}</b><br><span class="t-sm">${esc(r.text)}</span></span></div>`).join('')}
       ${rec ? '' : '<button class="syn-link" id="rp-go-profile" style="margin-top:6px">Faire le questionnaire du profil ›</button>'}
     </div>
     <div class="syn-card">
       <div class="syn-label">La pyramide du patrimoine</div>
       <div class="rp-pyr" role="img" aria-label="Pyramide du patrimoine : ${pyr.levels.map(l => `${l.label} ${l.pct.toFixed(0)} %`).join(', ')}">${pyramid}</div>
-      <p class="t-sm" style="margin:10px 0 0">On construit du bas vers le haut : d'abord la sécurité, puis la stabilité, ensuite la croissance, et la spéculation en dernier, avec de l'argent qu'on peut se permettre de perdre. L'immobilier compte net de ses crédits : ta résidence en Stabilité, le locatif et les SCPI en Croissance.</p>
+      <p class="t-sm" style="margin:10px 0 0">On construit du bas vers le haut : d'abord la sécurité, puis la stabilité, ensuite la croissance, et la spéculation en dernier, avec de l'argent qu'on peut se permettre de perdre. L'immobilier compte net de ses crédits : votre résidence en Stabilité, le locatif et les SCPI en Croissance.</p>
     </div>
     <div class="syn-card">
       <div class="syn-label">Les réflexes qui valent pour presque tout le monde</div>

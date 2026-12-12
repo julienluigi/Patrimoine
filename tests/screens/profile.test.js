@@ -33,7 +33,7 @@ const answered = { birthYear: 1974, horizon: 3, reaction: 2, loss: 2, spending: 
 describe('profil investisseur', () => {
   it('sans profil : présentation, « Commencer », lien vers les règles de base', () => {
     const html = load().renderProfile();
-    expect(html).toContain('Quel investisseur es-tu ?');
+    expect(html).toContain('Quel investisseur êtes-vous ?');
     expect(html).toContain('id="rp-start"');
     expect(html).toContain('id="rp-basics"');
   });
@@ -46,12 +46,12 @@ describe('profil investisseur', () => {
     expect(html).not.toContain('id="rp-prev"');
     m._rp.step = 2;
     html = m.renderProfile();
-    expect(html).toContain('Tes placements perdent 20 %');
+    expect(html).toContain('Vos placements perdent 20 %');
     expect((html.match(/class="rp-opt[" ]/g) || []).length).toBe(4);
     expect(html).toContain('id="rp-prev"');
     m._rp.step = 4;
     html = m.renderProfile();
-    expect(html).toContain('Combien dépenses-tu par mois');
+    expect(html).toContain('Combien dépensez-vous par mois');
     expect(html).toContain('id="rp-skip"');
     expect(html).toContain('Voir mon profil');
   });
@@ -80,7 +80,7 @@ describe('profil investisseur', () => {
     m._rp.step = 5; m._rp.draft = { ...answered };
     const html = m.renderProfile();
     expect(html).toContain('<div class="rp-profile">Équilibré</div>');
-    expect(html).toMatch(/Tes réponses donnaient <b>Dynamique<\/b> ; à 52 ans, on garde au plus <b>60 %<\/b>/);
+    expect(html).toMatch(/Vos réponses donnaient <b>Dynamique<\/b> ; à 52 ans, on garde au plus <b>60 %<\/b>/);
     expect(html).toContain('50 % risqués');
     expect(html).toContain('id="rp-apply"');
     expect(html).toContain('Je préfère la personnaliser');
@@ -94,15 +94,15 @@ describe('profil investisseur', () => {
     expect(html).toContain('id="rp-restart"');
     expect(html).toContain('Allocation cible déjà appliquée ✓');
     S.targets = { ...risk.riskAllocation('equilibre'), ETF: 45, Action: 2, set: true };
-    expect(load().renderProfile()).toContain('Ton allocation cible actuelle est personnalisée.');
+    expect(load().renderProfile()).toContain('Votre allocation cible actuelle est personnalisée.');
   });
 });
 
 describe('règles de base', () => {
   it('règles vérifiées sur le patrimoine, pyramide, réflexes ; invitation au questionnaire sans profil', () => {
     const html = load().renderBasics();
-    expect(html).toContain('Ton patrimoine face aux règles');
-    expect(html).toContain('Indique tes dépenses du mois');
+    expect(html).toContain('Votre patrimoine face aux règles');
+    expect(html).toContain('Indiquez vos dépenses du mois');
     expect(html).toMatch(/Ligne la plus lourde : Air Liquide \(30 %\)/);
     expect(html).toContain('Spéculatif : 8 % du patrimoine');
     expect(html).toContain('La pyramide du patrimoine');

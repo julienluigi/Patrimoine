@@ -69,7 +69,7 @@ function _synRiskWarn(t: Record<string, number | boolean>) {
   const p = _synProfile();
   if (!p) return '';
   const risky = riskTargetRisky(t);
-  return p && risky > p.risky ? `${risky} % d'actifs risqués, plus que ton profil ${p.label} (${p.risky} %). C'est ton choix : la Synthèse comparera ton patrimoine à cette cible.` : '';
+  return p && risky > p.risky ? `${risky} % d'actifs risqués, plus que votre profil ${p.label} (${p.risky} %). C'est votre choix : la Synthèse comparera votre patrimoine à cette cible.` : '';
 }
 // Section repliable « Mon profil » (comme l'allocation cible et la projection) : le résumé donne le profil et la part
 // risquée face à la cible ; dépliée : la jauge, « Revoir mon profil » et les règles de base.
@@ -78,14 +78,14 @@ const _synProf = { open: false };
 function synProfileHTML(d: ReturnType<typeof analysisNow>) {
   if (typeof riskCurrentRisky !== 'function') return '';   // js/features/risk-profile.ts absent (tests de l'écran seul)
   const p = _synProfile(), cur = riskCurrentRisky(d.byAsset);
-  if (!p) return `<button class="syn-fold syn-fold-btn" id="syn-profile"><span><b>Mon profil investisseur</b><br><span class="t-sm">5 questions pour savoir quelle part de risque te convient</span></span></button>`;
+  if (!p) return `<button class="syn-fold syn-fold-btn" id="syn-profile"><span><b>Mon profil investisseur</b><br><span class="t-sm">5 questions pour savoir quelle part de risque vous convient</span></span></button>`;
   const res = riskProfileResult(S.user.risk!, _dayKey(Date.now()));
   const tgt = synTargetsDefined(S.targets) ? riskTargetRisky(S.targets) : p.risky;
   const pos = (x: number) => Math.max(1, Math.min(99, x)).toFixed(1);
   const gauge = cur == null ? '' : `<div class="syn-risk" aria-hidden="true"><i class="syn-risk-mark tgt" style="left:${pos(tgt)}%"></i><i class="syn-risk-mark you" style="left:${pos(cur)}%"></i></div>
     <div class="syn-risk-lbl"><span>0 %</span><span>Part d'actifs risqués</span><span>100 %</span></div>
-    <p class="syn-risk-txt">Tu as <b>${cur.toFixed(0)} %</b> d'actifs risqués pour une cible de <b>${tgt} %</b>${Math.abs(cur - tgt) < 5 ? ' : cohérent avec ta cible.' : cur > tgt ? ' : plus de risque que ta cible.' : ' : moins de risque que ta cible.'}</p>`;
-  const why = res.reason === 'age' ? ' (ajusté pour ton âge)' : res.reason === 'horizon' ? ' (horizon court)' : '';
+    <p class="syn-risk-txt">Vous avez <b>${cur.toFixed(0)} %</b> d'actifs risqués pour une cible de <b>${tgt} %</b>${Math.abs(cur - tgt) < 5 ? ' : cohérent avec votre cible.' : cur > tgt ? ' : plus de risque que votre cible.' : ' : moins de risque que votre cible.'}</p>`;
+  const why = res.reason === 'age' ? ' (ajusté pour votre âge)' : res.reason === 'horizon' ? ' (horizon court)' : '';
   const sub = cur == null ? `Cible : ${tgt} % d'actifs risqués` : `${cur.toFixed(0)} % d'actifs risqués pour une cible de ${tgt} %`;
   // L'âge a fait baisser le profil depuis qu'il a été enregistré (plafond 110 − âge) : signalé, à revoir
   const drift = typeof riskProfileDrift === 'function' ? riskProfileDrift(S.user.risk, _dayKey(Date.now())) : null;
@@ -121,17 +121,17 @@ function synTargetsHTML(d: ReturnType<typeof analysisNow>) {
       }).join('')}
       <div class="syn-edit-row"><span class="flex1">Total</span><b id="syn-tgt-total" style="color:${Math.abs(vt - 100) < 0.5 ? 'var(--gain)' : 'var(--loss)'}">${vt} %</b></div>
       <div class="t-sm" id="syn-tgt-warn" style="margin-top:6px;color:#F5A524">${_synRiskWarn(val)}</div>
-      ${_syn.prefill ? `<div class="t-sm" style="margin-top:6px">Proposition : l'allocation conseillée pour ton profil. Ajuste-la puis enregistre.</div>` : defined ? '' : '<div class="t-sm" style="margin-top:6px">Proposition : ta répartition actuelle. Ajuste-la puis enregistre.</div>'}
+      ${_syn.prefill ? `<div class="t-sm" style="margin-top:6px">Proposition : l'allocation conseillée pour votre profil. Ajustez-la puis enregistrez.</div>` : defined ? '' : '<div class="t-sm" style="margin-top:6px">Proposition : votre répartition actuelle. Ajustez-la puis enregistrez.</div>'}
       <div style="display:flex;gap:10px;margin-top:12px"><button class="oa-act" id="syn-tgt-cancel">Annuler</button><button class="oa-act" id="syn-tgt-save" style="color:var(--accent)">Enregistrer</button></div>
       ${defined ? '<button class="syn-link" id="syn-tgt-clear" style="color:var(--loss);margin-top:8px">Supprimer l\'allocation cible</button>' : ''}`;
   } else if (!defined) {
-    sub = 'Aucune : définis la répartition que tu vises';
-    body = `<div class="t-sm" style="margin-bottom:10px">Indique la part visée pour chaque type d'actif : la Synthèse montrera alors l'écart et le montant à renforcer ou alléger. Ton profil investisseur peut te la proposer.</div>
+    sub = 'Aucune : définissez la répartition que vous visez';
+    body = `<div class="t-sm" style="margin-bottom:10px">Indiquez la part visée pour chaque type d'actif : la Synthèse montrera alors l'écart et le montant à renforcer ou alléger. Votre profil investisseur peut vous la proposer.</div>
       <div style="display:flex;gap:10px"><button class="oa-act" id="syn-tgt-profile" style="color:var(--accent)">Via mon profil</button><button class="oa-act" id="syn-tgt-edit">La saisir moi-même</button></div>`;
   } else {
     const shown = rows.filter(r => r.pct >= 0.5 || r.target > 0);
     const off = shown.filter(r => Math.abs(r.pct - r.target) >= 2).length;
-    sub = off ? `${off} écart${off > 1 ? 's' : ''} de plus de 2 points` : 'Ton patrimoine suit ton allocation cible';
+    sub = off ? `${off} écart${off > 1 ? 's' : ''} de plus de 2 points` : 'Votre patrimoine suit votre allocation cible';
     const lines = shown.map(r => {
       const dev = r.pct - r.target, col = Math.abs(dev) < 2 ? 'var(--text2)' : dev > 0 ? '#F5A524' : 'var(--accent)';
       const pos = 50 + Math.max(-46, Math.min(46, dev * 2.3)), from = Math.min(pos, 50), w = Math.abs(pos - 50);
@@ -336,7 +336,7 @@ SCREEN_BIND.analysis = function (el, id) {
         if (Math.abs(tot - 100) >= 0.5) return toast(`Le total fait ${tot} % : il doit faire 100 %`);
         S.targets = { ...t, set: true }; saveData(); _syn.edit = false; _syn.prefill = null; rer(); toast('Allocation cible enregistrée ✓');
       });
-      box.querySelector<HTMLButtonElement>('#syn-tgt-clear')?.addEventListener('click', () => openConfirm('Supprimer ton allocation cible ?', () => {
+      box.querySelector<HTMLButtonElement>('#syn-tgt-clear')?.addEventListener('click', () => openConfirm('Supprimer votre allocation cible ?', () => {
         S.targets = {}; saveData(); _syn.edit = false; _syn.prefill = null; rer(); toast('Allocation cible supprimée');
       }, 'Supprimer'));
     }

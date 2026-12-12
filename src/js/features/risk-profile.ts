@@ -15,19 +15,19 @@ type RiskProfileId = 'prudent' | 'equilibre' | 'dynamique' | 'offensif';
 
 // Part d'actifs risqués (actions, ETF, crypto) de chaque profil, et part de crypto qu'elle contient au plus
 const RISK_PROFILES: readonly { id: RiskProfileId; label: string; risky: number; crypto: number; text: string }[] = [
-  { id: 'prudent',   label: 'Prudent',   risky: 25, crypto: 0, text: "Tu privilégies la sécurité : peu de baisses, un rendement modeste." },
-  { id: 'equilibre', label: 'Équilibré', risky: 50, crypto: 3, text: "Tu acceptes des baisses passagères pour viser mieux que le livret." },
-  { id: 'dynamique', label: 'Dynamique', risky: 70, crypto: 5, text: "Tu vises la croissance à long terme et tu supportes des baisses marquées." },
-  { id: 'offensif',  label: 'Offensif',  risky: 85, crypto: 8, text: "Tu cherches le rendement maximal et acceptes de fortes variations." },
+  { id: 'prudent',   label: 'Prudent',   risky: 25, crypto: 0, text: "Vous privilégiez la sécurité : peu de baisses, un rendement modeste." },
+  { id: 'equilibre', label: 'Équilibré', risky: 50, crypto: 3, text: "Vous acceptez des baisses passagères pour viser mieux que le livret." },
+  { id: 'dynamique', label: 'Dynamique', risky: 70, crypto: 5, text: "Vous visez la croissance à long terme et vous supportez des baisses marquées." },
+  { id: 'offensif',  label: 'Offensif',  risky: 85, crypto: 8, text: "Vous cherchez le rendement maximal et acceptez de fortes variations." },
 ];
 
 // Questions à choix (le libellé sert à l'écran ; l'indice est la réponse enregistrée)
 const RISK_QUESTIONS: readonly { key: 'horizon' | 'reaction' | 'loss'; title: string; options: readonly [string, string][] }[] = [
-  { key: 'horizon', title: "Dans combien de temps pourrais-tu avoir besoin de cet argent ?", options: [
+  { key: 'horizon', title: "Dans combien de temps pourriez-vous avoir besoin de cet argent ?", options: [
     ['Moins de 2 ans', 'Un projet proche : achat, travaux…'], ['2 à 5 ans', 'À moyen terme'], ['5 à 10 ans', 'Pas avant plusieurs années'], ['Plus de 10 ans', 'Retraite, transmission…']] },
-  { key: 'reaction', title: 'Tes placements perdent 20 % en un mois. Que fais-tu ?', options: [
+  { key: 'reaction', title: 'Vos placements perdent 20 % en un mois. Que faites-vous ?', options: [
     ['Je vends tout', 'Je ne supporte pas de voir mon argent baisser'], ['Je vends une partie', 'Pour limiter la casse'], ["J'attends", 'Ça remontera, je ne touche à rien'], ["J'en rachète", "C'est une occasion d'acheter moins cher"]] },
-  { key: 'loss', title: 'Sur une année, quelle baisse es-tu prêt à accepter ?', options: [
+  { key: 'loss', title: 'Sur une année, quelle baisse êtes-vous prêt à accepter ?', options: [
     ['5 % au plus', 'Je veux surtout ne pas perdre'], ['Jusqu\'à 10 %', 'Une petite baisse, pas plus'], ['Jusqu\'à 20 %', 'Si le potentiel est là'], ['Plus de 30 %', 'Je vise le long terme, les baisses ne me font pas peur']] },
 ];
 
@@ -40,7 +40,7 @@ function riskAgeCap(age: number) { return Math.max(20, _round5(110 - age)); }
 // Contrôle des réponses → message d'erreur ou ''
 function riskAnswersError(a: Partial<RiskAnswers>, today: string) {
   const y = Number(today.slice(0, 4));
-  if (!Number.isInteger(a.birthYear) || a.birthYear! < y - 110 || a.birthYear! > y - 15) return 'Indique ton année de naissance (4 chiffres)';
+  if (!Number.isInteger(a.birthYear) || a.birthYear! < y - 110 || a.birthYear! > y - 15) return 'Indiquez votre année de naissance (4 chiffres)';
   for (const q of RISK_QUESTIONS) if (!Number.isInteger(a[q.key]) || a[q.key]! < 0 || a[q.key]! > 3) return 'Réponds à chaque question';
   if (a.spending != null && !(Number.isFinite(a.spending) && a.spending >= 0)) return 'Les dépenses du mois doivent être un montant positif';
   return '';
@@ -139,27 +139,27 @@ function riskRules(o: { byAsset: Record<string, number>; liquid: number; spendin
     const months = o.liquid / o.spending;
     const ok = months >= 3;
     out.push({ key: 'reserve', ok, title: `Épargne de précaution : ${months.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} mois de dépenses`,
-      text: ok ? 'Tu as de quoi faire face à un imprévu : 3 à 6 mois de dépenses disponibles tout de suite.'
-        : `Garde 3 à 6 mois de dépenses disponibles tout de suite (livrets, compte courant). Il en manque environ ${fmt0(o.spending * 3 - o.liquid)}.` });
-  } else out.push({ key: 'reserve', ok: null, title: 'Épargne de précaution', text: 'Garde 3 à 6 mois de dépenses disponibles tout de suite. Indique tes dépenses du mois dans ton profil pour le vérifier.' });
+      text: ok ? 'Vous avez de quoi faire face à un imprévu : 3 à 6 mois de dépenses disponibles tout de suite.'
+        : `Gardez 3 à 6 mois de dépenses disponibles tout de suite (livrets, compte courant). Il en manque environ ${fmt0(o.spending * 3 - o.liquid)}.` });
+  } else out.push({ key: 'reserve', ok: null, title: 'Épargne de précaution', text: 'Gardez 3 à 6 mois de dépenses disponibles tout de suite. Indiquez vos dépenses du mois dans votre profil pour le vérifier.' });
   // 2. Spéculatif ≤ 10 % du patrimoine
   const gross = Object.values(o.byAsset).reduce((s, x) => s + Math.max(0, x), 0);
   const spec = gross > 0 ? Math.max(0, o.byAsset.Crypto || 0) / gross * 100 : 0;
   out.push({ key: 'spec', ok: spec <= 10, title: `Spéculatif : ${spec.toFixed(0)} % du patrimoine`,
-    text: spec <= 10 ? 'Les actifs très risqués (crypto) restent une petite part : une forte baisse ne mettrait pas ton patrimoine en danger.'
-      : 'Au-delà de 5 à 10 %, une forte baisse de la crypto pèserait lourd sur ton patrimoine.' });
+    text: spec <= 10 ? 'Les actifs très risqués (crypto) restent une petite part : une forte baisse ne mettrait pas votre patrimoine en danger.'
+      : 'Au-delà de 5 à 10 %, une forte baisse de la crypto pèserait lourd sur votre patrimoine.' });
   // 3. Pas de ligne trop lourde : aucun titre non diversifié au-delà de 15 % des placements
   const inv = o.positions.reduce((s, p) => s + Math.max(0, p.value), 0);
   const top = o.positions.filter(p => !p.diversified).sort((a, b) => b.value - a.value)[0];
   const share = top && inv > 0 ? top.value / inv * 100 : 0;
   out.push({ key: 'concentration', ok: share <= 15,
     title: top ? `Ligne la plus lourde : ${top.name} (${share.toFixed(0)} %)` : 'Pas de ligne trop lourde',
-    text: share <= 15 ? "Aucun titre isolé ne pèse plus de 15 % de tes placements (les ETF et fonds, déjà diversifiés, ne comptent pas)."
-      : "Une seule entreprise au-delà de 15 % de tes placements : si elle chute, tout ton portefeuille le sent." });
+    text: share <= 15 ? "Aucun titre isolé ne pèse plus de 15 % de vos placements (les ETF et fonds, déjà diversifiés, ne comptent pas)."
+      : "Une seule entreprise au-delà de 15 % de vos placements : si elle chute, tout votre portefeuille le sent." });
   // 4. Argent utile sous 2 ans : pas d'actions
   const risky = riskCurrentRisky(o.byAsset);
   if (o.horizon === 0) out.push({ key: 'horizon', ok: risky == null || risky <= 25, title: "Argent utile d'ici 2 ans",
-    text: risky != null && risky > 25 ? `${risky.toFixed(0)} % de tes placements sont risqués alors que tu en as besoin bientôt : une baisse au mauvais moment serait subie.` : 'Tes placements restent prudents, cohérents avec un besoin proche.' });
-  else out.push({ key: 'horizon', ok: true, title: 'Placer pour le long terme', text: "L'argent dont tu as besoin dans moins de 2 ans reste à l'abri (livret, fonds euros), pas en actions." });
+    text: risky != null && risky > 25 ? `${risky.toFixed(0)} % de vos placements sont risqués alors que vous en avez besoin bientôt : une baisse au mauvais moment serait subie.` : 'Vos placements restent prudents, cohérents avec un besoin proche.' });
+  else out.push({ key: 'horizon', ok: true, title: 'Placer pour le long terme', text: "L'argent dont vous avez besoin dans moins de 2 ans reste à l'abri (livret, fonds euros), pas en actions." });
   return out;
 }
