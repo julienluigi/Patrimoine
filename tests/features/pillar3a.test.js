@@ -12,8 +12,14 @@ describe('pilier 3a : plafond', () => {
     expect(P.pillar3aMax(2025)).toEqual({ amount: 7258, known: true });
     expect(P.pillar3aMax(2026)).toEqual({ amount: 7258, known: true });
   });
-  it('année non encore enregistrée : dernier montant connu, signalé', () => {
-    expect(P.pillar3aMax(2027)).toEqual({ amount: 7258, known: false });
+  it('une valeur par année : 7 056 en 2023-2024, 7 373 en 2027 (12/12)', () => {
+    expect(P.pillar3aMax(2023)).toEqual({ amount: 7056, known: true });
+    expect(P.pillar3aMax(2024)).toEqual({ amount: 7056, known: true });
+    expect(P.pillar3aMax(2027)).toEqual({ amount: 7373, known: true });
+  });
+  it('année non encore enregistrée : montant connu le plus proche, signalé', () => {
+    expect(P.pillar3aMax(2028)).toEqual({ amount: 7373, known: false });
+    expect(P.pillar3aMax(2010)).toEqual({ amount: 6883, known: false });
   });
 });
 
@@ -38,29 +44,48 @@ describe('pilier 3a : lacunes et rachats (exemple de la Zurich : 5 000 versés e
     expect(st.buyInNow).toBe(false);                       // plafond 2026 pas encore versé
     expect(st.buyInRoom).toBe(2258);
   });
-  it('2027 : plafond versé plus 2 258 → rachat imputé à 2025, il reste la lacune 2026', () => {
-    const st = P.pillar3aStatus([acc3a([...flows, dep('2027-02-01', 7258 + 2258)])], '2027-03-01');
-    expect(st.current).toMatchObject({ ordinary: 7258, buyIn: 2258, over: 0 });
+  it('2027 : plafond 2027 (7 373) versé plus 2 258 → rachat de la lacune 2025, il reste la lacune 2026', () => {
+    const st = P.pillar3aStatus([acc3a([...flows, dep('2027-02-01', 7373 + 2258)])], '2027-03-01');
+    expect(st.current).toMatchObject({ max: 7373, ordinary: 7373, buyIn: 2258, over: 0 });
     expect(st.gaps).toEqual([{ year: 2026, amount: 1758, until: 2036 }]);
+    expect(st.lost).toEqual([]);
     expect(st.buyInNow).toBe(true);
     expect(st.buyInRoom).toBe(1758);
   });
-  it('rachat plafonné à la petite cotisation de l année ; au-delà : dépassement signalé', () => {
-    const many = [2025, 2026].map(y => dep(`${y}-06-01`, 0));
-    const st = P.pillar3aStatus([acc3a([...many, dep('2027-01-15', 7258 * 3)])], '2027-02-01');
-    expect(st.current.buyIn).toBe(7258);
-    expect(st.current.over).toBe(7258);
+  it('rachat plafonné à la petite cotisation de l année DU RACHAT (7 373 en 2027) ; au-delà : dépassement', () => {
+    const st = P.pillar3aStatus([acc3a([dep('2027-01-15', 7373 + 7258)])], '2027-02-01');
+    expect(st.current.buyIn).toBe(7258);                   // lacune 2025 entière
     expect(st.gaps).toEqual([{ year: 2026, amount: 7258, until: 2036 }]);
-    expect(st.buyInRoom).toBe(0);                          // petite cotisation de 2027 déjà utilisée en rachats
+    expect(st.buyInRoom).toBe(115);                        // 7 373 − 7 258 encore possibles en 2027
+    const big = P.pillar3aStatus([acc3a([dep('2027-01-15', 7373 * 3)])], '2027-02-01');
+    expect(big.current.buyIn).toBe(7373);
+    expect(big.current.over).toBe(7373);
+    expect(big.buyInRoom).toBe(0);
+  });
+  it('une lacune rachetée en partie est close : le reste est perdu et signalé', () => {
+    const st = P.pillar3aStatus([acc3a([dep('2027-01-15', 7373 * 2)])], '2027-02-01');
+    // 7 373 de rachat : lacune 2025 (7 258) entière, puis 115 sur la lacune 2026 → les 7 143 restants sont perdus
+    expect(st.lost).toEqual([{ year: 2026, amount: 7143, in: 2027 }]);
+    expect(st.gaps).toEqual([]);
+  });
+  it('2025 : aucun rachat possible (premiers rachats en 2026), le surplus est un dépassement', () => {
+    const st = P.pillar3aStatus([acc3a([dep('2025-03-01', 7258 * 2)])], '2025-12-31');
+    expect(st.current).toMatchObject({ ordinary: 7258, buyIn: 0, over: 7258 });
+  });
+  it('2026 : la lacune 2025 se rachète, au plus 7 258', () => {
+    const st = P.pillar3aStatus([acc3a([dep('2025-03-01', 1000), dep('2026-03-01', 7258 + 6258)])], '2026-12-31');
+    expect(st.current).toMatchObject({ ordinary: 7258, buyIn: 6258, over: 0 });
+    expect(st.gaps).toEqual([]);
   });
   it('pas de rachat si le plafond de l année n est pas atteint : le versement reste ordinaire', () => {
     const st = P.pillar3aStatus([acc3a([dep('2026-05-01', 3000)])], '2026-12-31');
     expect(st.current).toMatchObject({ ordinary: 3000, buyIn: 0, over: 0 });
     expect(st.gaps).toEqual([{ year: 2025, amount: 7258, until: 2035 }]);
   });
-  it('les années avant 2025 ne créent pas de lacune rattrapable', () => {
+  it('les années avant 2025 ne créent pas de lacune rattrapable ; chacune garde son plafond', () => {
     const st = P.pillar3aStatus([acc3a([dep('2023-05-01', 1000)])], '2026-06-01');
     expect(st.rows.map(r => r.year)).toEqual([2023, 2024, 2025, 2026]);
+    expect(st.rows.map(r => r.max)).toEqual([7056, 7056, 7258, 7258]);
     expect(st.gaps.map(g => g.year)).toEqual([2025]);
   });
   it('une lacune de plus de 10 ans n est plus rattrapable', () => {

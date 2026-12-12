@@ -29,7 +29,11 @@ describe('carte « Versements 3a »', () => {
     expect(h).toContain('tes 2 comptes 3a');
     expect(h).not.toContain('Lacunes rattrapables');
   });
+  it('lacune rachetée en partie : le reste perdu est signalé (12/12)', () => {
+    const a = acc([dep('2027-01-15', 7373 * 2)]);
+    expect(make([a], '2027-02-01').pillar3aCardHTML(a)).toContain('une lacune ne se rachète qu\'une fois');
+  });
   it('plafond de l année pas encore enregistré : signalé', () => {
-    expect(make([acc([])], '2027-01-10').pillar3aCardHTML(acc([]))).toContain('pas encore enregistré');
+    expect(make([acc([])], '2028-01-10').pillar3aCardHTML(acc([]))).toContain('pas encore enregistré');
   });
 });

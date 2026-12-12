@@ -26,11 +26,12 @@ function pillar3aCardHTML(acc: AppAccount) {
     : st.buyInRoom > 0 ? `<div class="t-sm" style="margin-top:6px">Un rachat n'est possible qu'une fois le plafond de l'année versé : après les ${chf(st.remaining)} restants, tu pourras racheter jusqu'à ${chf(st.buyInRoom)}.</div>`
     : '';
   const over = st.rows.filter(r => r.over > 0).map(r => `<div class="t-sm" style="margin-top:6px;color:var(--loss)">${r.year} : ${chf(r.over)} versés au-delà du plafond et des rachats permis, a priori non déductibles.</div>`).join('');
-  const unknown = !c.known ? `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Plafond ${st.year} pas encore enregistré dans l'application : celui de l'année précédente (${chf(c.max)}) est repris.</div>` : '';
+  const lost = st.lost.map(l => `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Lacune ${l.year} rachetée en partie en ${l.in} : une lacune ne se rachète qu'une fois, les ${chf(l.amount)} restants ne sont plus rattrapables.</div>`).join('');
+  const unknown = !c.known ? `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Plafond ${st.year} pas encore enregistré dans l'application : le montant connu le plus proche (${chf(c.max)}) est repris.</div>` : '';
   return `<div id="js-p3a-card" style="margin-top:12px;padding:12px 14px;background:var(--card2);border-radius:12px">
     <div class="t-label" style="margin-bottom:6px">Versements 3a</div>
     ${_p3Row(`Versé en ${st.year}`, `${chf(c.ordinary + c.buyIn)} <span class="t-sm">/ ${chf(c.max)}</span>`)}
-    ${head}${gaps}${buyIn}${over}${unknown}
+    ${head}${gaps}${buyIn}${over}${lost}${unknown}
     <div class="t-sm" style="margin-top:8px;color:var(--text3)">Plafond par personne, ici ${scope}, pour un salarié affilié à une caisse de pension. Lacunes nées depuis 2025, rattrapables 10 ans, avec un revenu soumis à l'AVS les deux années. La déduction dépend de ton statut fiscal (quasi-résident à Genève, par exemple).</div>
   </div>`;
 }
