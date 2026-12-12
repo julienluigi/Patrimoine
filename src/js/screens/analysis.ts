@@ -271,7 +271,6 @@ SCREEN_BIND.analysis = function (el, id) {
     el.querySelector<HTMLElement>('#js-assistant-btn')?.addEventListener('click', ()=>go('assistant'));
     bindDcaProjection(el);   // projection du patrimoine et objectifs (js/features/dca.js)
     const rer = () => typeof renderKeepScroll === 'function' ? renderKeepScroll('analysis') : renderScreen('analysis');
-    if (typeof bindGlobalPerf === 'function') bindGlobalPerf(el, rer);   // performance des placements (js/screens/global-perf.ts)
     el.querySelectorAll<HTMLElement>('[data-syn-map]').forEach(b => b.addEventListener('click', () => { _syn.map = b.dataset.synMap!; rer(); }));
     el.querySelector<HTMLElement>('#js-syn-chart')?.addEventListener('click', () => { S.synChart = synChartNext(synChartKind()); saveSettings(); rer(); });
     el.querySelectorAll<HTMLElement>('[data-syn-expo]').forEach(b => b.addEventListener('click', () => { _syn.expo = b.dataset.synExpo!; rer(); }));
