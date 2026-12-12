@@ -85,15 +85,15 @@ function krakenNonce(now = Date.now()) { _krakenNonce = Math.max(now * 1000, _kr
 function krakenErrorFrom(errors: readonly string[] | null | undefined) {
   const e = (errors || []).join(' ');
   if (!e) return null;
-  if (/Invalid key|Invalid signature/i.test(e)) return { status: 401, text: 'Clés refusées par Kraken : vérifie la clé API et la clé privée' };
+  if (/Invalid key|Invalid signature/i.test(e)) return { status: 401, text: 'Clés refusées par Kraken : vérifiez la clé API et la clé privée' };
   if (/Permission denied/i.test(e)) return { status: 403, text: 'Accès refusé : la clé Kraken doit avoir la permission « Query Funds »' };
-  if (/Invalid nonce/i.test(e)) return { status: 409, text: 'Kraken a refusé la demande (nonce) : réessaie dans un instant' };
-  if (/Rate limit|Too many/i.test(e)) return { status: 429, text: 'Trop de requêtes vers Kraken : réessaie dans une minute' };
-  if (/Temporary lockout/i.test(e)) return { status: 429, text: 'Kraken bloque temporairement cette clé : réessaie dans quelques minutes' };
+  if (/Invalid nonce/i.test(e)) return { status: 409, text: 'Kraken a refusé la demande (nonce) : réessayez dans un instant' };
+  if (/Rate limit|Too many/i.test(e)) return { status: 429, text: 'Trop de requêtes vers Kraken : réessayez dans une minute' };
+  if (/Temporary lockout/i.test(e)) return { status: 429, text: 'Kraken bloque temporairement cette clé : réessayez dans quelques minutes' };
   return { status: 502, text: 'Kraken : ' + e };
 }
 function krakenErrorText(status: number) {
-  if (status === 401) return 'Clés refusées par Kraken : vérifie la clé API et la clé privée';
+  if (status === 401) return 'Clés refusées par Kraken : vérifiez la clé API et la clé privée';
   if (status === 403) return 'Accès refusé : la clé Kraken doit avoir la permission « Query Funds »';
   return '';
 }
@@ -143,7 +143,7 @@ const _krakenBusy = new Set<string>();
 async function krakenSync(acc: AppAccount, { keys, quiet }: LinkedSyncOptions = {}) {
   if (!acc || !acc.sync || _krakenBusy.has(acc.id)) return false;
   keys = keys || linkedKeys(acc.id);
-  if (!keys || !keys.apiKey || !keys.secret) { acc.sync.error = 'Clés Kraken absentes sur cet appareil : touche « Kraken » sur le compte pour les saisir'; return false; }
+  if (!keys || !keys.apiKey || !keys.secret) { acc.sync.error = 'Clés Kraken absentes sur cet appareil : touchez « Kraken » sur le compte pour les saisir'; return false; }
   _krakenBusy.add(acc.id);
   try {
     const parsed = krakenParseBalances(await krakenBalances(keys));
@@ -169,11 +169,11 @@ if (typeof LINKED_SERVICES !== 'undefined') LINKED_SERVICES.kraken = {
     { id: 'apiKey', label: 'Clé API', placeholder: 'Clé publique', type: 'text' },
     { id: 'secret', label: 'Clé privée', placeholder: 'Clé privée (secret)', type: 'password' },
   ],
-  steps: ['Kraken › <b>Paramètres › API › Créer une clé</b>', 'Coche <b>Query Funds</b> seulement (ni Trade, ni Withdraw)', 'Copie la <b>clé API</b> et la <b>clé privée</b>'],
-  privacy: '<b>La clé privée ne quitte jamais ton téléphone.</b> Elle signe chaque demande ici même ; seule la signature passe par le proxy des cours.',
+  steps: ['Kraken › <b>Paramètres › API › Créer une clé</b>', 'Cochez <b>Query Funds</b> seulement (ni Trade, ni Withdraw)', 'Copiez la <b>clé API</b> et la <b>clé privée</b>'],
+  privacy: '<b>La clé privée ne quitte jamais votre téléphone.</b> Elle signe chaque demande ici même ; seule la signature passe par le proxy des cours.',
   keysFrom: input => { const o = typeof input === 'string' ? {} : input; return { apiKey: String(o.apiKey || '').trim(), secret: String(o.secret || '').trim() }; },
   keysReady: k => !!(k && k.apiKey && krakenSecretOk(k.secret)),
-  keysProblem: k => !k || !k.apiKey ? 'Colle la clé API' : !k.secret ? 'Colle la clé privée' : !krakenSecretOk(k.secret) ? 'La clé privée ne semble pas complète : recopie-la en entier' : '',
+  keysProblem: k => !k || !k.apiKey ? 'Collez la clé API' : !k.secret ? 'Collez la clé privée' : !krakenSecretOk(k.secret) ? 'La clé privée ne semble pas complète : recopiez-la en entier' : '',
   maskKey: k => (k ? k.apiKey : undefined),
   sync: (acc, o) => krakenSync(acc, o),
   errorText: krakenErrorText,

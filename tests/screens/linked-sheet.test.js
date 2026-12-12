@@ -11,8 +11,8 @@ function make({ accounts, withWallet = false, keys = {}, syncResult = true, krak
   const reg = {};
   const byId = id => (reg[id] ??= new El(id === 'ls-name' || id.startsWith('acc-') ? 'input' : 'div', { id }));
   const timers = [];
-  const svc = { label: 'eToro', sub: 'Positions et solde', keyLabel: 'Clé API', keyPlaceholder: 'Colle ta clé', currency: 'USD', bank: 'eToro', logo: 'eT',
-    steps: ['Étape <b>un</b>'], privacy: 'Ta clé passe par le proxy des cours, sans la garder.',
+  const svc = { label: 'eToro', sub: 'Positions et solde', keyLabel: 'Clé API', keyPlaceholder: 'Collez votre clé', currency: 'USD', bank: 'eToro', logo: 'eT',
+    steps: ['Étape <b>un</b>'], privacy: 'Votre clé passe par le proxy des cours, sans la garder.',
     keysFrom: t => ({ userKey: t }), keysReady: k => !!(k && k.userKey),
     sync: vi.fn(async (acc, o) => {
       calls.push(['sync', acc, o]);
@@ -23,7 +23,7 @@ function make({ accounts, withWallet = false, keys = {}, syncResult = true, krak
     }) };
   const LINKED_SERVICES = { etoro: svc };
   if (kraken) LINKED_SERVICES.kraken = { ...svc, label: 'Kraken', logo: 'K', fields: [{ id: 'apiKey', label: 'Clé API', placeholder: 'pub', type: 'text' }, { id: 'secret', label: 'Clé privée', placeholder: 'sec', type: 'password' }],
-    keysFrom: v => ({ apiKey: v.apiKey, secret: v.secret }), keysReady: k => !!(k.apiKey && k.secret), keysProblem: k => !k.secret ? 'Colle la clé privée' : '' };
+    keysFrom: v => ({ apiKey: v.apiKey, secret: v.secret }), keysReady: k => !!(k.apiKey && k.secret), keysProblem: k => !k.secret ? 'Collez la clé privée' : '' };
   const keyStore = { ...keys };
   const guard = [];
   const g = {
@@ -152,7 +152,7 @@ describe('compte relié : choix de la source', () => {
     expect(t.inputs().map(i => i.dataset.field)).toEqual(['apiKey', 'secret']);
     t.fill('pub');
     await t.submitLinkedSheet();
-    expect(t.byId('ls-err').textContent).toBe('Colle la clé privée');
+    expect(t.byId('ls-err').textContent).toBe('Collez la clé privée');
     expect(t.names()).not.toContain('sync');
   });
   it('« ‹ Autre source » sans saisie : retour direct à la liste', () => {
@@ -200,7 +200,7 @@ describe('compte relié : connexion, aperçu, création', () => {
   it('clé vide : message, aucun appel', async () => {
     const t = make(); t.openLinkedSheet(); t.rows()[0].click();
     await t.submitLinkedSheet();
-    expect(t.byId('ls-err').textContent).toBe('Clé API : colle-la avant de tester');
+    expect(t.byId('ls-err').textContent).toBe('Clé API : collez-la avant de tester');
     expect(t.names()).not.toContain('sync');
   });
   it('tester : lecture sur un compte provisoire (nom, type de la fiche, banque et devise du service), aperçu, rien d enregistré', async () => {
@@ -271,7 +271,7 @@ describe('compte relié : connexion, aperçu, création', () => {
     expect(t.S.accounts[1].observer).toBe(true);
     expect(t.names()).not.toContain('closeAccModal');
     t.timers.forEach(f => f());
-    expect(t.calls.filter(c => c[0] === 'toast').pop()[1]).toBe('1 DCA alimente encore « Courant » : pense à le modifier');
+    expect(t.calls.filter(c => c[0] === 'toast').pop()[1]).toBe('1 DCA alimente encore « Courant » : pensez à le modifier');
   });
 });
 
@@ -297,7 +297,7 @@ describe('compte relié : réglages d un compte existant', () => {
     expect(t.keyStore.e1).toEqual({ userKey: 'old' });
     expect(t.shown()).toBe(false);
   });
-  it('Synchroniser : ferme, relance les cours (comptes liés compris) puis redessine', async () => {
+  it('Synchroniser : fermez, relancez les cours (comptes liés compris) puis redessine', async () => {
     const t = make(); t.openLinkedSheet({ accId: 'e1' });
     t.byId('ls-sync').click(); await Promise.resolve(); await Promise.resolve();
     expect(t.names()).toEqual(expect.arrayContaining(['fetchLivePrices', 'renderScreen']));

@@ -37,8 +37,8 @@ describe('compte lié : saisie de la clé', () => {
     const { readFileSync } = await import('node:fs');
     // texte par défaut de la fenêtre (js/screens/linked.ts) et texte d'eToro ; Kraken : la clé privée ne quitte pas l'appareil
     const screen = readFileSync('src/js/screens/linked.ts', 'utf8'), etoro = readFileSync('src/js/services/etoro.ts', 'utf8'), kraken = readFileSync('src/js/services/kraken.ts', 'utf8');
-    expect(screen).toContain("Ta clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder");
+    expect(screen).toContain("Votre clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder");
     expect(etoro).toContain('le proxy des cours la transmet à eToro sans la garder');
-    expect(kraken).toContain('La clé privée ne quitte jamais ton téléphone');
+    expect(kraken).toContain('La clé privée ne quitte jamais votre téléphone');
   });
 });

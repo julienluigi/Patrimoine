@@ -127,7 +127,7 @@ describe('Kraken : synchro du compte', () => {
     const t = setup(() => ({ error: ['EAPI:Invalid key'] }), {});
     const acc = { id: 'k', sync: { provider: 'kraken' }, holdings: [{ ticker: 'X', linkKey: 'X', transactions: [] }] };
     expect(await t.krakenSync(acc, { keys, quiet: true })).toBe(false);
-    expect(acc.sync.error).toBe('Clés refusées par Kraken : vérifie la clé API et la clé privée');
+    expect(acc.sync.error).toBe('Clés refusées par Kraken : vérifiez la clé API et la clé privée');
     expect(acc.holdings).toHaveLength(1);
   });
   it('nonce refusé une fois : un seul nouvel essai', async () => {
@@ -150,7 +150,7 @@ describe('Kraken : synchro du compte', () => {
     expect(s.fields.map(f => f.id)).toEqual(['apiKey', 'secret']);
     expect(s.steps.join(' ')).toContain('Query Funds');
     expect(s.currency).toBe('EUR');
-    expect(s.keysProblem(s.keysFrom({ apiKey: '', secret: '' }))).toBe('Colle la clé API');
+    expect(s.keysProblem(s.keysFrom({ apiKey: '', secret: '' }))).toBe('Collez la clé API');
     expect(s.keysProblem(s.keysFrom({ apiKey: 'a', secret: 'court' }))).toContain('pas complète');
     expect(s.keysReady(s.keysFrom({ apiKey: ' a ', secret: ' ' + secret + ' ' }))).toBe(true);
   });

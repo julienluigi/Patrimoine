@@ -103,7 +103,7 @@ function _lsRender() {
     if (_ls.fieldsFor !== svc.label) _lsFieldsRender(svc, acc);
     document.getElementById('ls-steps').innerHTML = (svc.steps || []).map(t => `<li>${t}</li>`).join('');   // texte fixe du service (HTML de l'app)
     document.getElementById('ls-steps').classList.toggle('hidden', !(svc.steps || []).length);
-    document.getElementById('ls-transit').innerHTML = svc.privacy || "Ta clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder. Elle reste enregistrée sur cet appareil uniquement.";
+    document.getElementById('ls-transit').innerHTML = svc.privacy || "Votre clé passe par le proxy des cours de l'application, qui la transmet au service sans la garder. Elle reste enregistrée sur cet appareil uniquement.";
     document.getElementById('ls-status').innerHTML = acc
       ? `Lecture seule · dernière synchro : <b>${esc(acc.sync?.lastSync ? timeSince(acc.sync.lastSync) : 'jamais')}</b>${acc.sync?.error ? `<div style="color:var(--loss);margin-top:4px">${esc(acc.sync.error)}</div>` : ''}`
       : '';
@@ -172,7 +172,7 @@ async function submitLinkedSheet() {
   const values: Record<string, string> = {};
   document.getElementById('ls-fields').querySelectorAll<HTMLInputElement>('[data-field]').forEach(i => { const f = i.dataset.field || ''; values[f] = i.value.trim() || cur[f] || ''; });
   const keys = svc.fields ? svc.keysFrom(values) : svc.keysFrom(values.userKey);
-  const problem = (svc.keysProblem && svc.keysProblem(keys)) || (!svc.keysReady(keys) ? `${_lsFields(svc)[0].label} : colle-la avant de tester` : '');
+  const problem = (svc.keysProblem && svc.keysProblem(keys)) || (!svc.keysReady(keys) ? `${_lsFields(svc)[0].label} : collez-la avant de tester` : '');
   if (problem) { errEl.textContent = problem; return; }
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = `Connexion à ${svc.label}…`; errEl.textContent = '';
@@ -212,7 +212,7 @@ function linkedCreateFromPreview() {
 // Après un remplacement : DCA qui alimentent encore l'ancien compte
 function linkedReplaceHint(old: AppAccount) {
   const n = ((S.dca && S.dca.programs) || []).filter(p => (p.lines || []).some(l => l.accId === old.id)).length;
-  if (n) setTimeout(() => toast(`${n} DCA alimente${n > 1 ? 'nt' : ''} encore « ${old.name} » : pense à le${n > 1 ? 's' : ''} modifier`), 2600);
+  if (n) setTimeout(() => toast(`${n} DCA alimente${n > 1 ? 'nt' : ''} encore « ${old.name} » : pensez à le${n > 1 ? 's' : ''} modifier`), 2600);
 }
 
 // ── Passer en saisie manuelle (compte relié ou suivi par adresse) ──
@@ -242,7 +242,7 @@ function linkedMenuSync(acc: AppAccount | null | undefined) {
   const auto = linkedIsAuto(acc);
   const lbl = item.querySelector('[data-label]'), sub = item.querySelector('[data-sub]');
   if (lbl) lbl.textContent = auto ? 'Passer en saisie manuelle' : 'Remplacer par un compte automatique';
-  if (sub) sub.textContent = auto ? 'Garde les positions, coupe la mise à jour automatique' : 'Plateforme (eToro, Kraken) ou adresse publique';
+  if (sub) sub.textContent = auto ? 'Gardez les positions, coupez la mise à jour automatique' : 'Plateforme (eToro, Kraken) ou adresse publique';
 }
 document.getElementById('acc-action-auto')?.addEventListener('click', () => {
   const id = typeof _menuAccId !== 'undefined' ? _menuAccId : null;
