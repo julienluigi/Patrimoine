@@ -71,7 +71,10 @@ function _synRiskWarn(t: Record<string, number | boolean>) {
   const risky = riskTargetRisky(t);
   return p && risky > p.risky ? `${risky} % d'actifs risqués, plus que ton profil ${p.label} (${p.risky} %). C'est ton choix : la Synthèse comparera ton patrimoine à cette cible.` : '';
 }
-// Carte « Mon profil » : profil, part risquée actuelle face à la cible, accès aux règles de base
+// Section repliable « Mon profil » (comme l'allocation cible et la projection) : le résumé donne le profil et la part
+// risquée face à la cible ; dépliée : la jauge, « Revoir mon profil » et les règles de base.
+// hors sauvegarde : section ouverte ou non (session), comme les autres sections repliables
+const _synProf = { open: false };
 function synProfileHTML(d: ReturnType<typeof analysisNow>) {
   if (typeof riskCurrentRisky !== 'function') return '';   // js/features/risk-profile.ts absent (tests de l'écran seul)
   const p = _synProfile(), cur = riskCurrentRisky(d.byAsset);
@@ -82,10 +85,12 @@ function synProfileHTML(d: ReturnType<typeof analysisNow>) {
   const gauge = cur == null ? '' : `<div class="syn-risk" aria-hidden="true"><i class="syn-risk-mark tgt" style="left:${pos(tgt)}%"></i><i class="syn-risk-mark you" style="left:${pos(cur)}%"></i></div>
     <div class="syn-risk-lbl"><span>0 %</span><span>Part d'actifs risqués</span><span>100 %</span></div>
     <p class="syn-risk-txt">Tu as <b>${cur.toFixed(0)} %</b> d'actifs risqués pour une cible de <b>${tgt} %</b>${Math.abs(cur - tgt) < 5 ? ' : cohérent avec ta cible.' : cur > tgt ? ' : plus de risque que ta cible.' : ' : moins de risque que ta cible.'}</p>`;
-  return `<div class="syn-card">
-    <div class="syn-prof"><button class="syn-prof-main" id="syn-profile"><span class="syn-label" style="margin:0">Mon profil</span><b>${p.label}</b>${res.reason === 'age' ? '<span class="t-sm">ajusté pour ton âge</span>' : res.reason === 'horizon' ? '<span class="t-sm">horizon court</span>' : ''}</button>
-      <button class="syn-link" id="syn-basics">Règles de base ›</button></div>
-    ${gauge}</div>`;
+  const why = res.reason === 'age' ? ' (ajusté pour ton âge)' : res.reason === 'horizon' ? ' (horizon court)' : '';
+  const sub = cur == null ? `Cible : ${tgt} % d'actifs risqués` : `${cur.toFixed(0)} % d'actifs risqués pour une cible de ${tgt} %`;
+  return `<details class="syn-fold" id="syn-prof-fold"${_synProf.open ? ' open' : ''}><summary><span><b>Mon profil : ${p.label}</b>${why ? `<span class="t-sm">${why}</span>` : ''}<br><span class="t-sm">${sub}</span></span></summary>
+    <div class="syn-fold-body">${gauge}
+      <div class="syn-prof" style="margin-top:10px"><button class="syn-link" id="syn-profile">Revoir mon profil ›</button><button class="syn-link" id="syn-basics">Règles de base ›</button></div>
+    </div></details>`;
 }
 
 function _synGapLabel(gap: number, dev: number) {
@@ -313,6 +318,7 @@ SCREEN_BIND.analysis = function (el, id) {
     el.querySelector<HTMLButtonElement>('#syn-tgt-cancel')?.addEventListener('click', () => { _syn.edit = false; _syn.prefill = null; rer(); });
     el.querySelectorAll<HTMLButtonElement>('#syn-profile, #syn-tgt-profile').forEach(b => b.addEventListener('click', () => go('profile')));
     el.querySelector<HTMLButtonElement>('#syn-basics')?.addEventListener('click', () => go('basics'));
+    el.querySelector<HTMLDetailsElement>('#syn-prof-fold')?.addEventListener('toggle', e => { _synProf.open = (e.target as HTMLDetailsElement).open; });
     const box = el.querySelector<HTMLDivElement>('#syn-tgt');
     if (box && _syn.edit) {
       const upd = () => {

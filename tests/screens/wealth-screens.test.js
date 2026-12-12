@@ -167,14 +167,19 @@ describe('Analyse', () => {
   });
   it('profil investisseur : invitation sans profil ; sinon profil, jauge toi / cible, conseils et avertissement en saisie', () => {
     const risk = loadClassic('js/features/risk-profile.ts', { exports: ['riskProfileById', 'riskProfileResult', 'riskAllocation', 'riskTargetRisky', 'riskCurrentRisky'] });
-    const withRisk = () => loadClassic('js/screens/analysis.ts', { globals: { ...netG(), ...risk }, exports: ['renderAnalysis', '_syn'] });
+    const withRisk = () => loadClassic('js/screens/analysis.ts', { globals: { ...netG(), ...risk }, exports: ['renderAnalysis', '_syn', '_synProf'] });
     S.user = { name: '' };
     expect(withRisk().renderAnalysis()).toContain('5 questions pour savoir quelle part de risque te convient');
     S.user.risk = { birthYear: 1974, horizon: 3, reaction: 2, loss: 2, id: 'equilibre', at: TODAY };
     let html = withRisk().renderAnalysis();
-    expect(html).toContain('<b>Équilibré</b><span class="t-sm">ajusté pour ton âge</span>');
+    // section repliable (12/12) : le résumé donne le profil et la part risquée ; la jauge et les liens sont dedans
+    expect(html).toContain('<details class="syn-fold" id="syn-prof-fold"><summary><span><b>Mon profil : Équilibré</b><span class="t-sm"> (ajusté pour ton âge)</span>');
+    expect(html).toContain("100 % d'actifs risqués pour une cible de 50 %</span>");
     expect(html).toContain('Tu as <b>100 %</b> d\'actifs risqués pour une cible de <b>50 %</b> : plus de risque que ta cible.');
     expect(html).toContain('id="syn-basics"');
+    expect(html).toContain('Revoir mon profil');
+    const opened = withRisk(); opened._synProf.open = true;
+    expect(opened.renderAnalysis()).toContain('id="syn-prof-fold" open');
     const m = withRisk();
     m._syn.edit = true; m._syn.prefill = { ...risk.riskAllocation('equilibre'), ETF: 60, Cash: 0, 'Fonds euros': 0 };
     html = m.renderAnalysis();
