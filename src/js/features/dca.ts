@@ -198,7 +198,7 @@ function renderDca() {
   const active = progs.filter(x => dcaStatus(x, today) === 'active'), paused = progs.filter(x => dcaStatus(x, today) === 'paused'), ended = progs.filter(x => dcaStatus(x, today) === 'ended');
   const empty = !progs.length ? `<div style="text-align:center;padding:40px 20px 10px;color:var(--text2)">
       <div style="font-size:15px;font-weight:600;color:var(--text)">Aucun investissement programmé</div>
-      <div class="t-sm" style="margin:6px 0 0">Programme un investissement régulier : titres, comptes, montant et fréquence.</div></div>` : '';
+      <div class="t-sm" style="margin:6px 0 0">Programmez un investissement régulier : titres, comptes, montant et fréquence.</div></div>` : '';
   return header + `
   <div class="px" style="margin-top:12px;display:flex;justify-content:flex-end"><button class="oa-add" id="js-dca-new">+ Nouvel investissement programmé</button></div>
   ${progs.length ? `<div class="dca-sum">
