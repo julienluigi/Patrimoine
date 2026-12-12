@@ -25,7 +25,8 @@ describe('indépendance financière : date d arrivée', () => {
     expect(y).toBeGreaterThan(17.6); expect(y).toBeLessThan(17.8);
   });
   it('plan : trois rendements, années d arrivée croissantes quand le rendement baisse', () => {
-    const p = F.firePlan(200000, { spending: 3000, saving: 1500, rate: 4 }, '2026-12-11');
+    const p = F.firePlan(200000, { spending: 3000, rate: 4 }, '2026-12-11', 1500);
+    expect(p.saving).toBe(1500);
     expect(p.target).toBe(900000);
     expect(p.progress).toBeCloseTo(200000 / 900000, 6);
     const [low, mid, high] = p.scenarios;
@@ -41,9 +42,15 @@ describe('indépendance financière : date d arrivée', () => {
 });
 
 describe('indépendance financière : saisie et stockage par mode', () => {
-  it('saisie : vide = non renseigné ; texte refusé', () => {
-    expect(F.fireInput({ spending: '3 000', saving: '', rate: '3.5' })).toEqual({ settings: { spending: 3000, saving: null, rate: 3.5 } });
+  it('saisie : dépenses et taux seulement ; vide = non renseigné ; texte refusé', () => {
+    expect(F.fireInput({ spending: '3 000', rate: '3.5' })).toEqual({ settings: { spending: 3000, rate: 3.5 } });
+    expect(F.fireInput({ spending: '' })).toEqual({ settings: { spending: null, rate: 4 } });
     expect(F.fireInput({ spending: 'abc' }).error).toMatch(/Dépenses/);
+  });
+  it('l épargne vient de l investissement programmé : une ancienne épargne saisie ici est ignorée', () => {
+    const st = store({ 'patrimoine-fire-real': '{"spending":3000,"saving":800,"rate":4}' });
+    expect(F.fireRead(st, 'real')).toEqual({ spending: 3000, rate: 4 });
+    expect(F.firePlan(0, F.fireRead(st, 'real'), '2026-12-11').saving).toBe(0);
   });
   it('clé patrimoine-fire-<mode> (sauvegardée) ; données illisibles → réglages vides', () => {
     const st = store({ 'patrimoine-fire-demo': '{oops' });
