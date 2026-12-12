@@ -35,6 +35,7 @@ function synFireHTML(d: { wealth: { financial: number } }) {
       <div class="row" style="justify-content:space-between;font-size:13px;margin-top:4px"><span>Capital visé</span><span class="t-num" style="font-weight:700">${_fireCur(plan.target)}</span></div>
       <div class="bar-track" style="margin:8px 0 4px" role="img" aria-label="${pct} % du capital visé"><div style="width:${(plan.progress * 100).toFixed(1)}%;background:var(--gain)"></div></div>
       <div class="t-sm" style="text-align:right">${pct} % du capital visé</div>
+      ${plan.reached ? '' : `<div class="t-sm" style="margin-top:8px;line-height:1.5">Concrètement : en retirant ${String(plan.rate).replace('.', ',')} % par an, tes placements paieraient déjà ${_fireCur(plan.current * plan.rate / 100 / 12)} par mois, soit ${pct} % de tes ${_fireCur(plan.target * plan.rate / 100 / 12)} de dépenses mensuelles.</div>`}
       <div class="t-sm">${plan.reached ? 'Capital visé atteint : tes placements couvriraient tes dépenses au taux de retrait choisi.' : `Il manque ${_fireCur(plan.target - plan.current)}.`}</div>
       ${plan.reached ? '' : `<div class="t-label" style="margin-top:12px">Arrivée${plan.saving ? ` en investissant ${masked(plan.saving)} par mois` : ' sans nouvel investissement'}</div>${scen}`}
     </div>` : '';

@@ -20,6 +20,7 @@ describe('section « Indépendance financière »', () => {
     const h = norm(make({}, { name: '', risk: { spending: 2000 } }).synFireHTML({ wealth: { financial: 300000 } }));
     expect(h).toContain('300 000 € sur 600 000 € visés, soit 50 %');   // ce que l'on a, sur ce qu'il faut, puis la part
     expect(h).toContain('50 % du capital visé');
+    expect(h).toContain('tes placements paieraient déjà 1 000 € par mois, soit 50 % de tes 2 000 € de dépenses mensuelles');
   });
   it('épargne = investissement programmé, affiché sans champ de saisie ; progression, manque, trois rendements', () => {
     const h = norm(make({ 'patrimoine-fire-real': '{"spending":3000,"rate":4}' }, undefined, 1500).synFireHTML({ wealth: { financial: 200000 } }));
