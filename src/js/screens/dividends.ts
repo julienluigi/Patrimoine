@@ -19,11 +19,16 @@ function synDividendsHTML() {
   const past = d.years.filter(y => y.year !== d.year).map(y => `<div class="row" style="justify-content:space-between;font-size:13px;padding:3px 0"><span>${y.year}</span><span class="t-num" style="font-weight:700">${masked(y.amount)}</span></div>`).join('');
   const top = d.top.map(t => `<div class="row" style="justify-content:space-between;gap:10px;font-size:13px;padding:3px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span><span class="t-num" style="font-weight:700;flex-shrink:0">${masked(t.amount)}</span></div>`).join('');
   const vs = d.lastYear > 0 ? ` · ${masked(d.lastYear)} en ${d.year - 1}` : '';
+  // Rien depuis un an : pas de « 0,00 € » au-dessus de barres vides, on dit quand date le dernier versement
+  const lastYearPaid = d.years.length ? d.years[0].year : null;
+  const head = d.last12 > 0
+    ? `<div class="wl-amount t-num" style="font-size:26px">${masked(d.last12)}</div>
+    <div class="t-sm">sur les 12 derniers mois · ${masked(d.thisYear)} en ${d.year}${vs}</div>`
+    : `<div class="t-sm" style="margin-top:2px">Aucun dividende depuis 12 mois${lastYearPaid ? ` : le dernier date de ${lastYearPaid}` : ''}.</div>`;
   return `<div class="syn-card" id="syn-div">
     <div class="syn-label">Dividendes reçus</div>
-    <div class="wl-amount t-num" style="font-size:26px">${masked(d.last12)}</div>
-    <div class="t-sm">sur les 12 derniers mois · ${masked(d.thisYear)} en ${d.year}${vs}</div>
-    <div class="row" style="gap:2px;margin-top:12px" role="img" aria-label="Dividendes ${d.year} par mois">${bars}</div>
+    ${head}
+    ${d.thisYear > 0 ? `<div class="row" style="gap:2px;margin-top:12px" role="img" aria-label="Dividendes ${d.year} par mois">${bars}</div>` : ''}
     ${top ? `<div class="t-label" style="margin-top:12px">Qui verse le plus (12 mois)</div>${top}` : ''}
     ${past ? `<div class="t-label" style="margin-top:12px">Années passées</div>${past}` : ''}
     <div class="t-sm" style="margin-top:8px;color:var(--text3)">Dividendes saisis ou importés (mouvement « Dividende »), convertis au cours du jour.</div>

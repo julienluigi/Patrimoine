@@ -22,6 +22,13 @@ describe('carte « Dividendes reçus »', () => {
     expect(h).toContain('Total&lt;b&gt;');
     expect(h).toContain('Années passées');
   });
+  it('rien depuis 12 mois : pas de 0 ni de barres vides, date du dernier versement', () => {
+    const h = make([{ id: 'a', holdings: [{ ticker: 'T', transactions: [{ date: '2023-05-01', type: 'DIV', qty: 10, price: 1 }] }] }]).synDividendsHTML();
+    expect(h).toContain('Aucun dividende depuis 12 mois : le dernier date de 2023.');
+    expect(h).not.toContain('wl-amount'); // pas de gros « 0,00 € » (10.00 € reste dans « Années passées »)
+    expect(h).not.toContain('par mois"');
+    expect(h).toContain('Années passées');
+  });
   it('mode discret : aucun montant en clair', () => {
     const h = make([{ id: 'a', holdings: [{ ticker: 'T', transactions: [{ date: '2026-03-01', type: 'DIV', qty: 3, price: 7 }] }] }], true).synDividendsHTML();
     expect(h).not.toContain('21');
