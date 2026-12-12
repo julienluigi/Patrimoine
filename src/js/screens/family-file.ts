@@ -54,7 +54,7 @@ function familyFileScreenHTML() {
     const c = (data.contacts || []).find(x => x.role === role) || { role };
     return `<div class="s-item" style="flex-direction:column;align-items:stretch;gap:6px">
       <div class="s-name">${esc(role)}</div>
-      <div class="row" style="gap:8px">${field(`data-ff-contact="${i}" data-ff-field="name"`, c.name || '', 'Nom')}${field(`data-ff-contact="${i}" data-ff-field="reach"`, c.reach || '', 'Téléphone ou e-mail')}</div></div>`;
+      <div class="row" style="gap:8px">${field(`data-ff-contact="${i}" data-ff-field="name"`, c.name || '', 'Nom')}${field(`data-ff-contact="${i}" data-ff-field="reach"`, c.reach || '', 'Tél. ou e-mail')}</div></div>`;
   }).join('');
   const others = [
     ...properties.map(p => `<div class="s-item"><div class="col" style="gap:2px"><div class="s-name">${esc(p.name)}</div><div class="t-sm">${esc((typeof IMMO_KINDS !== 'undefined' && IMMO_KINDS[p.kind]) || p.kind)}</div></div></div>`),
