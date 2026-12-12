@@ -55,7 +55,7 @@ function abroadScreenHTML() {
   ${L.declare.length ? `<div style="padding:8px 20px 0"><span class="tap" id="js-ab-copy" style="${_abChip}">Copier la liste</span></div>` : ''}
   ${check ? `<div class="s-section">À vérifier (${L.check.length})</div><div class="s-group">${check}</div>` : ''}
   ${other ? `<details style="margin-top:6px"><summary class="s-section" style="cursor:pointer">Autres comptes (${L.other.length})</summary><div class="s-group">${other}</div></details>` : ''}
-  <div class="t-sm" style="padding:14px 20px 30px;line-height:1.6;color:var(--text3)">En ligne, les comptes se déclarent à l'étape 3 de la déclaration de revenus (annexes 3916 / 3916 bis). Pense aussi aux comptes clôturés dans l'année et à ceux sur lesquels tu as une procuration. Un pilier 3a se déclare comme compte bancaire, ou comme contrat d'assurance s'il est souscrit auprès d'un assureur.</div>`;
+  <div class="t-sm" style="padding:14px 20px 30px;line-height:1.6;color:var(--text3)">En ligne, les comptes se déclarent à l'étape 3 de la déclaration de revenus (annexes 3916 / 3916 bis). Pensez aussi aux comptes clôturés dans l'année et à ceux sur lesquels vous avez une procuration. Un pilier 3a se déclare comme compte bancaire, ou comme contrat d'assurance s'il est souscrit auprès d'un assureur.</div>`;
 }
 
 SCREEN_BIND.abroad = function (el) {
@@ -96,7 +96,7 @@ function abroadSettingsRowHTML() {
   <div class="s-group">
     <div class="s-item tap" id="js-abroad-row">
       <div class="s-ico" style="background:rgba(244,114,182,.12)"><svg viewBox="0 0 24 24" fill="#F472B6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
-      <div class="flex1 col gap4"><div class="s-name">Comptes à l'étranger (3916)</div><div class="s-sub">${n ? `${n} compte${n > 1 ? 's' : ''} à déclarer avec tes revenus` : 'Aucun compte à l\'étranger repéré'}</div></div>
+      <div class="flex1 col gap4"><div class="s-name">Comptes à l'étranger (3916)</div><div class="s-sub">${n ? `${n} compte${n > 1 ? 's' : ''} à déclarer avec vos revenus` : 'Aucun compte à l\'étranger repéré'}</div></div>
       <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
     </div>
   </div>`;
