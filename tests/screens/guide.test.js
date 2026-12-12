@@ -3,7 +3,7 @@ import '../../src/utils.ts';
 import { loadClassic } from '../helpers/load-classic.js';
 
 // Guide de l'application : contenu (js/data/guide.ts) et écran (js/screens/guide.ts).
-const G = loadClassic('js/data/guide.ts', { exports: ['GUIDE_ARTICLES', 'GUIDE_GLOSSARY', 'guideArticleFor', 'guideNorm', 'guideSearch'] });
+const G = loadClassic('js/data/guide.ts', { exports: ['GUIDE_ARTICLES', 'GUIDE_GLOSSARY', 'guideArticles', 'guideArticleFor', 'guideNorm', 'guideSearch'] });
 
 describe('contenu du guide', () => {
   it('chaque rubrique a un titre, un sous-titre, un résumé, au moins une section ; identifiants uniques', () => {
@@ -26,6 +26,22 @@ describe('contenu du guide', () => {
       expect(G.guideArticleFor(s)).not.toBe(null);
     expect(G.guideArticleFor('dca').title).toContain('Investissement programmé');
     expect(G.guideArticleFor('inconnu')).toBe(null);
+  });
+  it('rubriques des fonctionnalités livrées à part : visibles seulement si la fonctionnalité existe (12/12)', () => {
+    const ids = G.guideArticles().map(a => a.id);
+    for (const id of ['fire', 'lpp', 'pillar3a', 'abroad', 'proches']) expect(ids).not.toContain(id);
+    expect(G.guideArticles().find(a => a.id === 'synthesis').related).not.toContain('fire');
+    expect(G.guideArticles().find(a => a.id === 'synthesis').sections.some(x => /Personnaliser/.test(x.title || ''))).toBe(false);
+    // Dans l'appli, les fonctions des scripts classiques sont globales (window) : simulées ici sur globalThis
+    const fns = ['lppCardHTML', 'openAbroad', 'synLayoutOrder'];
+    fns.forEach(f => { globalThis[f] = () => {}; });
+    try {
+      const all = G.guideArticles().map(a => a.id);
+      expect(all).toContain('lpp'); expect(all).toContain('abroad'); expect(all).not.toContain('pillar3a');
+      expect(G.guideArticleFor('abroad').id).toBe('abroad');
+      expect(G.guideArticles().find(a => a.id === 'lpp').related).toEqual(['abroad', 'glossary']);
+      expect(G.guideArticles().find(a => a.id === 'synthesis').sections.some(x => /Personnaliser/.test(x.title || ''))).toBe(true);
+    } finally { fns.forEach(f => { delete globalThis[f]; }); }
   });
   it('les textes n\'utilisent que des balises <b> (contenu affiché tel quel)', () => {
     const all = JSON.stringify([G.GUIDE_ARTICLES, G.GUIDE_GLOSSARY]);
@@ -82,7 +98,7 @@ describe('écran Guide', () => {
     const html = m.renderGuide();
     expect(html).toContain('id="gd-q"');
     expect(html).toMatch(/Tu étais sur<\/span><b>Immobilier et crédits<\/b>/);
-    expect((html.match(/class="gd-tile"/g) || []).length).toBe(G.GUIDE_ARTICLES.length);
+    expect((html.match(/class="gd-tile"/g) || []).length).toBe(G.guideArticles().length);
     expect(html).toContain(`${G.GUIDE_GLOSSARY.length} mots expliqués`);
   });
   it('accueil avec une recherche : résultats affichés, échappés', () => {

@@ -3,8 +3,10 @@
 // Les balises <b> sont permises dans les textes (contenu écrit ici, jamais saisi par l'utilisateur).
 // screens : écrans dont le bouton « ? » ouvre cette rubrique. related : rubriques proposées en bas de l'article.
 
-interface GuideSection { title?: string; text?: string; steps?: string[]; tips?: string[] }
-interface GuideArticle { id: string; title: string; sub: string; summary: string; screens: string[]; open?: string; sections: GuideSection[]; related: string[] }
+// needs : nom d'une fonction de la fonctionnalité décrite ; la rubrique (ou la section) n'apparaît que si elle existe dans
+// l'appli. Ainsi le guide peut décrire une fonctionnalité livrée à part (autre branche) sans jamais montrer un écran absent.
+interface GuideSection { title?: string; text?: string; steps?: string[]; tips?: string[]; needs?: string }
+interface GuideArticle { id: string; title: string; sub: string; summary: string; screens: string[]; open?: string; sections: GuideSection[]; related: string[]; needs?: string }
 
 const GUIDE_ARTICLES: readonly GuideArticle[] = [
   { id: 'start', title: 'Premiers pas', sub: "Démarrer, lire l'accueil", screens: ['dashboard'], open: 'dashboard',
@@ -57,8 +59,47 @@ const GUIDE_ARTICLES: readonly GuideArticle[] = [
     sections: [
       { title: 'Ce que tu y trouves', steps: ['<b>Patrimoine</b> : ce que tu as, ce que tu dois, et la part de chacun.', "<b>Où est ton argent</b> : des blocs d'autant plus grands que la somme est grande, par type de placement ou par compte.", "<b>Exposition</b> : la répartition par pays, par secteur et par devise.", "<b>Allocation cible</b> : la répartition que tu vises, et l'écart avec la tienne.", '<b>Projection</b> : où peut mener ton patrimoine dans 1 à 20 ans.'] },
       { title: 'Allocation cible', text: "Indique la part que tu veux dans chaque type d'actif (par exemple 10 % de liquidités, 60 % d'ETF…). La Synthèse montre alors, pour chacun, s'il faut <b>renforcer</b> (en bleu) ou <b>alléger</b> (en orange), et de combien." },
+      { title: 'Personnaliser la Synthèse', needs: 'synLayoutOrder', steps: ["En bas de la Synthèse, touchez <b>Personnaliser la Synthèse</b>.", "↑ et ↓ changent l'ordre des sections, ✕ en masque une, + la réaffiche.", "« Ordre par défaut » remet tout comme au départ."] },
+      { title: 'Ma part ou le foyer', needs: 'householdActive', text: "Avec un compte joint, un bien ou un crédit à plusieurs, les boutons <b>Ma part</b> / <b>Foyer (100 %)</b> de la carte Patrimoine comptent ces éléments pour votre part ou en entier. L'accueil garde votre part et rappelle le total du foyer." },
+      { title: 'Dividendes reçus', needs: 'synDividendsHTML', text: "La carte additionne les dividendes saisis ou importés (mouvement « Dividende ») : 12 derniers mois, année en cours, mois par mois et lignes qui versent le plus." },
       { tips: ["Pas d'idée de la bonne répartition ? Le profil investisseur peut t'en proposer une (voir « Profil investisseur »).", "Pour te rapprocher de ta cible, oriente tes prochains versements plutôt que de vendre."] },
-    ], related: ['profile', 'dca', 'glossary'] },
+    ], related: ['profile', 'fire', 'dca', 'glossary'] },
+
+  { id: 'fire', title: 'Indépendance financière', sub: 'Quand vos placements paieront vos dépenses', screens: [], open: 'analysis', needs: 'synFireHTML',
+    summary: "Le jour où vos placements peuvent payer vos dépenses : il faut environ <b>25 fois vos dépenses annuelles</b> si vous retirez 4 % par an.",
+    sections: [
+      { title: 'Le calcul', steps: ["Synthèse › <b>Indépendance financière</b> : indiquez vos dépenses du mois et un taux de retrait (3 à 4 %).", "Capital visé = dépenses de l'année ÷ taux de retrait.", "Le pourcentage compare votre patrimoine financier d'aujourd'hui à ce capital visé.", "L'épargne du mois reprend votre investissement programmé : l'appli en déduit l'année d'arrivée selon le rendement (2, 4 ou 6 % par an)."] },
+      { tips: ["Un taux de retrait plus bas (3 %) est plus prudent : il demande un capital plus grand.", "Les rendements sont « réels » : après inflation."] },
+    ], related: ['synthesis', 'dca', 'glossary'] },
+
+  { id: 'lpp', title: 'Frontaliers : 2e pilier', sub: 'LPP, libre passage, certificat', screens: [], open: 'comptes', needs: 'lppCardHTML',
+    summary: "Le <b>2e pilier</b> (LPP) est la caisse de pension de votre employeur suisse. Le <b>libre passage</b> garde cet argent entre deux emplois.",
+    sections: [
+      { title: 'Le suivre dans l\'appli', steps: ["Comptes › <b>+</b> › type <b>2e pilier (LPP)</b> ou <b>Libre passage</b> (le franc suisse est imposé).", "Saisissez le solde comme pour un livret, puis remplissez la carte <b>Certificat de prévoyance</b> avec votre dernier certificat annuel.", "L'appli signale un écart entre le certificat et le solde, et un certificat de plus de 15 mois."] },
+      { tips: ["L'avoir est classé à part (« Prévoyance ») : ni en Bourse, ni en liquidités.", "Après un rachat, aucun retrait en capital n'est possible pendant 3 ans.", "La déduction d'un rachat dépend de votre statut fiscal (quasi-résident à Genève, par exemple)."] },
+    ], related: ['pillar3a', 'abroad', 'glossary'] },
+
+  { id: 'pillar3a', title: 'Frontaliers : pilier 3a', sub: 'Plafond, lacunes, rachats', screens: [], open: 'comptes', needs: 'pillar3aCardHTML',
+    summary: "Le <b>pilier 3a</b> est une épargne retraite suisse déductible, plafonnée chaque année (7 258 CHF en 2025 et 2026, 7 373 CHF en 2027 pour un salarié).",
+    sections: [
+      { title: 'La carte « Versements 3a »', text: "Sur un compte Pilier 3a, la carte additionne vos versements de l'année sur tous vos comptes 3a et indique ce qu'il reste à verser pour atteindre le plafond." },
+      { title: 'Rattraper une année manquée', steps: ["Une <b>lacune</b> naît quand vous n'avez pas versé le plafond d'une année, depuis 2025.", "Elle se rattrape pendant 10 ans, une année où vous avez déjà versé le plafond.", "Le rachat d'une année est plafonné à la petite cotisation de l'année du rachat, et une lacune ne se rachète qu'une fois : un rachat partiel perd le reste."] },
+      { tips: ["Il faut un revenu soumis à l'AVS l'année de la lacune et celle du rachat.", "Le plafond est par personne : vos deux comptes 3a comptent ensemble."] },
+    ], related: ['lpp', 'abroad', 'glossary'] },
+
+  { id: 'abroad', title: 'Comptes à l\'étranger (3916)', sub: 'La liste à déclarer chaque année', screens: ['abroad'], needs: 'openAbroad',
+    summary: "Un compte ouvert hors de France se déclare chaque année avec le formulaire <b>3916</b>, même s'il est vide.",
+    sections: [
+      { steps: ["Réglages › Déclarations › <b>Comptes à l'étranger (3916)</b>.", "L'appli propose les comptes à déclarer (3a, comptes en francs suisses…) et ceux à vérifier (2e pilier, plateformes crypto).", "Corrigez la nature ou le pays si besoin, puis « Copier la liste » pour la déclaration en ligne."] },
+      { tips: ["L'oubli coûte 1 500 € par compte.", "Les comptes clos dans l'année et les procurations se déclarent aussi."] },
+    ], related: ['lpp', 'pillar3a'] },
+
+  { id: 'proches', title: 'Dossier pour vos proches', sub: 'Tout retrouver en cas de besoin', screens: ['proches'], needs: 'openFamilyFile',
+    summary: "Un document à imprimer et ranger avec vos papiers : vos comptes, contrats, biens, crédits et les contacts utiles.",
+    sections: [
+      { steps: ["Réglages › <b>Dossier pour mes proches</b>.", "Ajoutez les bénéficiaires de vos assurances-vie, les contacts (notaire, banquier…) et un message.", "« Imprimer ou enregistrer en PDF », ou « Copier le texte »."] },
+      { tips: ["Rien n'est envoyé : le dossier reste sur ce téléphone.", "Les montants sont facultatifs."] },
+    ], related: ['backup'] },
 
   { id: 'profile', title: 'Profil investisseur', sub: 'Quelle part de risque te convient', screens: ['profile', 'basics'],
     summary: "Quelques questions sur ton âge, ton horizon et ta réaction aux baisses donnent ton <b>profil</b> et une allocation cible conseillée.",
@@ -112,6 +153,10 @@ const GUIDE_ARTICLES: readonly GuideArticle[] = [
 
 // Lexique : mots du patrimoine expliqués simplement (affichés dans l'ordre alphabétique)
 const GUIDE_GLOSSARY: readonly [string, string][] = (<[string, string][]>[
+  ['2e pilier (LPP)', "La caisse de pension de l'employeur en Suisse : une épargne retraite obligatoire, versée par l'employeur et le salarié."],
+  ['Pilier 3a', "Une épargne retraite suisse facultative, déductible des impôts dans la limite d'un plafond annuel."],
+  ['Libre passage', "Le compte qui garde l'avoir du 2e pilier entre deux emplois, ou après un départ de Suisse."],
+  ['Taux de retrait', "La part du capital retirée chaque année pour vivre. À 4 %, il faut 25 fois ses dépenses annuelles."],
   ['Action', "Une part d'une entreprise. Son prix monte et descend avec la Bourse ; elle peut verser des dividendes."],
   ['Actif risqué', "Un placement dont la valeur peut baisser fortement : actions, ETF, crypto. En échange, il peut rapporter plus sur le long terme."],
   ['Allocation cible', "La répartition que tu vises entre les types de placements (liquidités, fonds euros, ETF…). La Synthèse compare la tienne à cette cible."],
@@ -138,9 +183,16 @@ const GUIDE_GLOSSARY: readonly [string, string][] = (<[string, string][]>[
   ['Volatilité', "L'ampleur des hausses et des baisses d'un placement. Plus elle est forte, plus le placement est risqué."],
 ]).sort((a, b) => a[0].localeCompare(b[0], 'fr'));
 
+// Fonctionnalité présente dans l'appli (fonction globale du même nom)
+function _guideHas(fn?: string) { return !fn || typeof (globalThis as unknown as Record<string, unknown>)[fn] === 'function'; }
+// Rubriques affichables : celles dont la fonctionnalité existe, avec leurs sections disponibles et leurs liens valides
+function guideArticles(): GuideArticle[] {
+  const ok = GUIDE_ARTICLES.filter(a => _guideHas(a.needs)), ids = new Set(ok.map(a => a.id));
+  return ok.map(a => ({ ...a, sections: a.sections.filter(x => _guideHas(x.needs)), related: a.related.filter(r => r === 'glossary' || ids.has(r)) }));
+}
 // Rubrique du guide pour un écran (bouton « ? ») ; null → accueil du guide
 function guideArticleFor(screen: string) {
-  return GUIDE_ARTICLES.find(a => a.screens.includes(screen)) || null;
+  return guideArticles().find(a => a.screens.includes(screen)) || null;
 }
 // Texte sans balises, en minuscules et sans accents : recherche tolérante (« pru » trouve « PRU », « epargne » trouve « épargne »)
 function guideNorm(s: string) {
@@ -154,5 +206,5 @@ function guideSearch(q: string) {
   const res = words.map(w => new RegExp('(^|[^a-z0-9])' + w));
   const hit = (txt: string) => { const t = guideNorm(txt); return res.every(r => r.test(t)); };
   const articleText = (a: GuideArticle) => [a.title, a.sub, a.summary, ...a.sections.flatMap(s => [s.title || '', s.text || '', ...(s.steps || []), ...(s.tips || [])])].join(' ');
-  return { articles: GUIDE_ARTICLES.filter(a => hit(articleText(a))), terms: GUIDE_GLOSSARY.filter(([t, d]) => hit(t + ' ' + d)) };
+  return { articles: guideArticles().filter(a => hit(articleText(a))), terms: GUIDE_GLOSSARY.filter(([t, d]) => hit(t + ' ' + d)) };
 }

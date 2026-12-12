@@ -46,7 +46,7 @@ function _gdHomeHTML() {
         <input type="search" id="gd-q" class="form-input" placeholder="Rechercher : PRU, apport, crédit…" value="${esc(_gd.q)}" autocomplete="off"></label>
       <div id="gd-results" class="gd-results"${_gd.q.trim() ? '' : ' hidden'}>${_gd.q.trim() ? _gdResultsHTML(_gd.q) : ''}</div>
       ${ctx ? `<button type="button" class="gd-ctx" data-gd="${ctx.id}"><span class="t-sm">Tu étais sur</span><b>${esc(ctx.title)}</b><span class="gd-ctx-go">Lire l'aide ›</span></button>` : ''}
-      <div class="gd-tiles">${GUIDE_ARTICLES.map(_gdTile).join('')}</div>
+      <div class="gd-tiles">${guideArticles().map(_gdTile).join('')}</div>
       <button type="button" class="gd-row gd-gloss" id="gd-gloss"><b>Lexique</b><span class="t-sm">PRU, ETF, apport, volatilité… ${GUIDE_GLOSSARY.length} mots expliqués</span></button>
     </div><div style="height:24px"></div>`;
 }
@@ -59,7 +59,7 @@ function _gdArticleHTML(a: GuideArticle) {
       ${s.tips ? `<div class="gd-tips"><b>Bon à savoir</b><ul>${s.tips.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
     </section>`;
   const rel = a.related.map(id => id === 'glossary' ? `<button type="button" class="gd-chip" id="gd-gloss">Lexique</button>`
-    : (x => x ? `<button type="button" class="gd-chip" data-gd="${x.id}">${esc(x.title)}</button>` : '')(GUIDE_ARTICLES.find(g => g.id === id))).join('');
+    : (x => x ? `<button type="button" class="gd-chip" data-gd="${x.id}">${esc(x.title)}</button>` : '')(guideArticles().find(g => g.id === id))).join('');
   const back = _gd.from && _gd.from !== 'guide' ? 'Retour' : 'Guide';
   return `${_gdBar(back)}
     <article class="px gd-art">
@@ -79,7 +79,7 @@ function _gdGlossaryHTML() {
 
 function renderGuide() {
   if (_gd.view === 'glossary') return _gdGlossaryHTML();
-  const a = _gd.view === 'article' && GUIDE_ARTICLES.find(x => x.id === _gd.id);
+  const a = _gd.view === 'article' && guideArticles().find(x => x.id === _gd.id);
   return a ? _gdArticleHTML(a) : _gdHomeHTML();
 }
 
