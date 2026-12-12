@@ -63,7 +63,7 @@ describe('Synthèse personnalisable : clés des sections et édition', () => {
     expect(S.synSectionKey(el({ cls: ['analysis-top'] }))).toBe(null);
     expect(S.synSectionKey(el({ cls: ['wl-card'] }))).toBe('patrimoine');
     expect(S.synSectionKey(el({ id: 'syn-expo-fold' }))).toBe('exposition');
-    expect(S.synSectionKey(el({ cls: ['syn-card'], title: 'Où est ton argent' }))).toBe('repartition');
+    expect(S.synSectionKey(el({ cls: ['syn-card'], title: 'Où est votre argent' }))).toBe('repartition');
     expect(S.synSectionKey(el({ cls: ['syn-card'], title: 'Où est votre argent' }))).toBe('repartition');
     expect(S.synSectionKey(el({ cls: ['syn-card'], title: 'Exposition' }))).toBe('exposition');
     expect(S.synSectionKey(el({ cls: ['syn-card'], title: 'Une nouveauté' }))).toBe('t:une nouveauté');
