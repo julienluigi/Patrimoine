@@ -87,8 +87,11 @@ function synProfileHTML(d: ReturnType<typeof analysisNow>) {
     <p class="syn-risk-txt">Tu as <b>${cur.toFixed(0)} %</b> d'actifs risqués pour une cible de <b>${tgt} %</b>${Math.abs(cur - tgt) < 5 ? ' : cohérent avec ta cible.' : cur > tgt ? ' : plus de risque que ta cible.' : ' : moins de risque que ta cible.'}</p>`;
   const why = res.reason === 'age' ? ' (ajusté pour ton âge)' : res.reason === 'horizon' ? ' (horizon court)' : '';
   const sub = cur == null ? `Cible : ${tgt} % d'actifs risqués` : `${cur.toFixed(0)} % d'actifs risqués pour une cible de ${tgt} %`;
-  return `<details class="syn-fold" id="syn-prof-fold"${_synProf.open ? ' open' : ''}><summary><span><b>Mon profil : ${p.label}</b>${why ? `<span class="t-sm">${why}</span>` : ''}<br><span class="t-sm">${sub}</span></span></summary>
-    <div class="syn-fold-body">${gauge}
+  // L'âge a fait baisser le profil depuis qu'il a été enregistré (plafond 110 − âge) : signalé, à revoir
+  const drift = typeof riskProfileDrift === 'function' ? riskProfileDrift(S.user.risk, _dayKey(Date.now())) : null;
+  const driftTxt = drift ? `Avec votre âge, le profil conseillé passe de ${drift.from.label} à ${drift.to.label} (${drift.to.risky} % d'actifs risqués au plus).` : '';
+  return `<details class="syn-fold" id="syn-prof-fold"${_synProf.open ? ' open' : ''}><summary><span><b>Mon profil : ${p.label}</b>${why ? `<span class="t-sm">${why}</span>` : ''}<br><span class="t-sm">${sub}</span>${drift ? `<br><span class="t-sm" style="color:#F59E0B;font-weight:700">À revoir : ${drift.to.label} conseillé avec votre âge</span>` : ''}</span></summary>
+    <div class="syn-fold-body">${driftTxt ? `<p class="t-sm" style="margin:0 0 8px;color:#F59E0B">${driftTxt} « Revoir mon profil » met à jour le profil et, si vous le souhaitez, l'allocation cible.</p>` : ''}${gauge}
       <div class="syn-prof" style="margin-top:10px"><button class="syn-link" id="syn-profile">Revoir mon profil ›</button><button class="syn-link" id="syn-basics">Règles de base ›</button></div>
     </div></details>`;
 }

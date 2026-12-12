@@ -6,6 +6,12 @@
 const _rp: { step: number; draft: Partial<RiskAnswers>; err: string } = { step: -1, draft: {}, err: '' };
 const _RP_STEPS = 5;   // 0 : année de naissance · 1-3 : questions à choix · 4 : dépenses du mois
 
+// Accueil « À surveiller » : profil que l'âge a fait baisser depuis son enregistrement (js/features/risk-profile.ts)
+if (typeof HOME_WATCH !== 'undefined') HOME_WATCH.riskProfile = () => {
+  const d = S.user && S.user.risk ? riskProfileDrift(S.user.risk, _dayKey(Date.now())) : null;
+  return d ? [{ level: 'info', go: 'profile', text: 'Profil investisseur à revoir', sub: `Avec votre âge : ${d.from.label} → ${d.to.label}` }] : [];
+};
+
 function _rpToday() { return _dayKey(Date.now()); }
 function _rpRecord(): RiskProfileRecord | null {
   const r = S.user && S.user.risk;

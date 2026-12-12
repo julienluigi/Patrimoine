@@ -166,7 +166,7 @@ describe('Analyse', () => {
     expect(render()).toContain('<b>Allocation cible</b>');
   });
   it('profil investisseur : invitation sans profil ; sinon profil, jauge toi / cible, conseils et avertissement en saisie', () => {
-    const risk = loadClassic('js/features/risk-profile.ts', { exports: ['riskProfileById', 'riskProfileResult', 'riskAllocation', 'riskTargetRisky', 'riskCurrentRisky'] });
+    const risk = loadClassic('js/features/risk-profile.ts', { exports: ['riskProfileById', 'riskProfileResult', 'riskAllocation', 'riskTargetRisky', 'riskCurrentRisky', 'riskProfileDrift'] });
     const withRisk = () => loadClassic('js/screens/analysis.ts', { globals: { ...netG(), ...risk }, exports: ['renderAnalysis', '_syn', '_synProf'] });
     S.user = { name: '' };
     expect(withRisk().renderAnalysis()).toContain('5 questions pour savoir quelle part de risque te convient');
@@ -178,6 +178,13 @@ describe('Analyse', () => {
     expect(html).toContain('Tu as <b>100 %</b> d\'actifs risqués pour une cible de <b>50 %</b> : plus de risque que ta cible.');
     expect(html).toContain('id="syn-basics"');
     expect(html).toContain('Revoir mon profil');
+    expect(html).not.toContain('À revoir');
+    // profil que l'âge a fait baisser depuis son enregistrement (12/12) : signalé dans le résumé et dans la section
+    S.user.risk = { birthYear: 1983, horizon: 3, reaction: 2, loss: 2, id: 'dynamique', at: '2025-06-01' };
+    const drifted = withRisk().renderAnalysis();
+    expect(drifted).toContain('À revoir : Équilibré conseillé avec votre âge');
+    expect(drifted).toContain('le profil conseillé passe de Dynamique à Équilibré');
+    S.user.risk = { birthYear: 1974, horizon: 3, reaction: 2, loss: 2, id: 'equilibre', at: TODAY };
     const opened = withRisk(); opened._synProf.open = true;
     expect(opened.renderAnalysis()).toContain('id="syn-prof-fold" open');
     const m = withRisk();

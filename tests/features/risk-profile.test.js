@@ -5,7 +5,7 @@ import { loadClassic } from '../helpers/load-classic.js';
 // part risquée, pyramide du patrimoine, règles de base.
 const R = loadClassic('js/features/risk-profile.ts', {
   exports: ['RISK_PROFILES', 'RISK_QUESTIONS', 'riskAgeCap', 'riskAnswersError', 'riskProfileResult', 'riskAllocation', 'riskIsSuggested',
-    'riskTargetRisky', 'riskCurrentRisky', 'riskPyramid', 'riskRules', 'riskProfileById'],
+    'riskTargetRisky', 'riskCurrentRisky', 'riskPyramid', 'riskRules', 'riskProfileById', 'riskProfileDrift'],
 });
 const TODAY = '2026-12-11';
 const ans = (o = {}) => ({ birthYear: 1990, horizon: 3, reaction: 2, loss: 2, ...o });
@@ -128,5 +128,19 @@ describe('règles de base', () => {
     expect(rule({ horizon: 0 }, 'horizon').ok).toBe(false);
     expect(rule({ horizon: 0, byAsset: { Cash: 900, Actions: 100 } }, 'horizon').ok).toBe(true);
     expect(rule({}, 'horizon').ok).toBe(true);
+  });
+});
+
+describe('profil que l\'âge fait changer (12/12)', () => {
+  it('Dynamique enregistré à 42 ans → Équilibré à 43 ans (plafond 110 − âge)', () => {
+    const r = { ...ans({ birthYear: 1983 }), id: 'dynamique', at: '2025-06-01' };
+    expect(R.riskProfileResult(r, '2025-06-01').profile.id).toBe('dynamique');
+    expect(R.riskProfileDrift(r, '2025-06-01')).toBe(null);
+    const d = R.riskProfileDrift(r, '2026-12-11');
+    expect([d.from.id, d.to.id]).toEqual(['dynamique', 'equilibre']);
+  });
+  it('rien sans profil, ni quand le profil enregistré est déjà prudent', () => {
+    expect(R.riskProfileDrift(null, TODAY)).toBe(null);
+    expect(R.riskProfileDrift({ ...ans({ birthYear: 1940 }), id: 'prudent' }, TODAY)).toBe(null);
   });
 });

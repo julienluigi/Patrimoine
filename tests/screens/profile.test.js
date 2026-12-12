@@ -4,17 +4,19 @@ import { loadClassic } from '../helpers/load-classic.js';
 
 // Écrans « Profil investisseur » et « Règles de base » (js/screens/profile.ts), avec les vrais calculs de js/features/risk-profile.ts.
 const RISK = ['RISK_PROFILES', 'RISK_QUESTIONS', 'riskAgeCap', 'riskAnswersError', 'riskProfileResult', 'riskAllocation', 'riskIsSuggested',
-  'riskTargetRisky', 'riskCurrentRisky', 'riskPyramid', 'riskRules', 'riskProfileById'];
+  'riskTargetRisky', 'riskCurrentRisky', 'riskPyramid', 'riskRules', 'riskProfileById', 'riskProfileDrift'];
 const risk = loadClassic('js/features/risk-profile.ts', { exports: RISK });
 const TODAY = '2026-12-11';
 
 let S, d, syn, calls;
+const HW = {};
 const load = () => loadClassic('js/screens/profile.ts', {
   globals: {
     ...risk, S, _syn: syn, SCREEN_BIND: {}, _dayKey: () => TODAY, esc: s => globalThis.PU.esc(s), masked: v => v.toFixed(0) + ' €',
     analysisNow: () => d, imRead: () => [], wealthProperties: () => [], accShare: () => 1, accPocket: a => (/crypto/i.test(a.type) ? 'Crypto' : 'Bourse'),
     synTargetsDefined: t => !!(t && t.set), renderScreen: id => calls.push(['render', id]), go: id => calls.push(['go', id]), back: () => calls.push(['back']),
     saveData: () => calls.push(['save']), toast: m => calls.push(['toast', m]), openConfirm: (m, cb) => { calls.push(['confirm', m]); cb(); },
+    HOME_WATCH: HW,
   },
   exports: ['renderProfile', 'renderBasics', '_rp', '_rpReadStep'],
 });
@@ -118,5 +120,17 @@ describe('règles de base', () => {
   it('mode discret : montants de la pyramide masqués par masked()', () => {
     const html = load().renderBasics();
     expect(html).toContain('<span class="t-num">1000 €</span>');
+  });
+});
+
+describe('Accueil : profil à revoir (12/12)', () => {
+  it('signalé quand l\'âge a fait baisser le profil enregistré, rien sinon', () => {
+    load();
+    S.user.risk = { birthYear: 1983, horizon: 3, reaction: 2, loss: 2, id: 'dynamique', at: '2025-06-01' };
+    expect(HW.riskProfile()).toEqual([{ level: 'info', go: 'profile', text: 'Profil investisseur à revoir', sub: 'Avec votre âge : Dynamique → Équilibré' }]);
+    S.user.risk = { birthYear: 1983, horizon: 3, reaction: 2, loss: 2, id: 'equilibre', at: TODAY };
+    expect(HW.riskProfile()).toEqual([]);
+    S.user.risk = undefined;
+    expect(HW.riskProfile()).toEqual([]);
   });
 });

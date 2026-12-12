@@ -63,6 +63,14 @@ function riskProfileResult(a: RiskAnswers, today: string) {
   return { profile, scored, cap, age, reason };
 }
 function riskProfileById(id: string | undefined) { return RISK_PROFILES.find(p => p.id === id) || null; }
+// Profil enregistré que l'âge a fait baisser depuis (le plafond « 110 − âge » descend chaque année) : { from, to }, sinon null.
+// Les réponses ne changent pas ; seul l'âge le peut, et toujours vers moins de risque (12/12, demande de Julien).
+function riskProfileDrift(r: RiskProfileRecord | null | undefined, today: string) {
+  const from = r && riskProfileById(r.id);
+  if (!r || !from || !Number.isInteger(r.birthYear)) return null;
+  const to = riskProfileResult(r, today).profile;
+  return to.risky < from.risky ? { from, to } : null;
+}
 
 // Allocation cible conseillée d'un profil, aux clés de S.targets (Cash, Fonds euros, Obligation, ETF, Action, Crypto ; total 100).
 // Défensif (100 − risqué) : 10 % de liquidités (5 % s'il reste peu), puis 60 % fonds euros / 40 % obligations.
