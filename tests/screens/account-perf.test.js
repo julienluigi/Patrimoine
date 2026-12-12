@@ -125,7 +125,7 @@ describe('écran du compte : performance, poches, indice', () => {
     });
     it('compte sans apport : invitation à en ajouter', () => {
       const a = pea(); a.cashflows = [];
-      expect(render(a)).toContain('Ajoute un apport pour comparer');
+      expect(render(a)).toContain('Ajoutez un apport pour comparer');
     });
     it('série qui ne remonte pas jusqu\'au début : mention « disponible depuis le … seulement »', () => {
       bench._benchTried['CAC40|2024-01-01'] = true;

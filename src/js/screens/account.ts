@@ -124,7 +124,7 @@ function accBenchHTML(acc: AppAccount, perf: ReturnType<typeof accPerfInfo>, sum
   const key = accBenchmarkKey(acc), b = BENCHMARKS[key];
   const chip = `<span id="js-bm-btn" class="tap" style="padding:3px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text2);cursor:pointer">${b ? 'Indice : ' + esc(b!.label) : 'Comparer à un indice'}</span>`;
   if (!b) return `<div class="t-sm" style="margin-top:8px">${chip}</div>`;
-  if (!perf || !sum) return `<div class="t-sm" style="margin-top:8px">${chip} · Ajoute un apport pour comparer</div>`;
+  if (!perf || !sum) return `<div class="t-sm" style="margin-top:8px">${chip} · Ajoutez un apport pour comparer</div>`;
   const t0 = sum.t0;
   const ser = _accBenchSeries(key);
   const covers = !!ser && benchCovers(ser.series, t0);
