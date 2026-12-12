@@ -9,6 +9,8 @@ const _fireMode = () => (S.isDemo ? 'demo' : 'real') as 'demo' | 'real';
 // Dépenses du mois déjà données dans le profil investisseur (s'il existe) : reprises tant qu'aucune n'est saisie ici
 const _fireProfileSpending = () => { const r = (S.user as { risk?: { spending?: number } } | undefined)?.risk; return r && r.spending! > 0 ? r.spending! : null; };
 const _fireNum = (v: number | null | undefined) => v == null ? '' : String(Math.round(v));
+// Montant arrondi à l'euro (gros montants plus lisibles) ; masqué en mode discret
+const _fireCur = (v: number) => S.privacy ? masked(v) : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: S.currency || 'EUR', maximumFractionDigits: 0 }).format(v);
 // Investissement programmé par mois (programmes actifs) ; 0 si aucun
 const _fireMonthly = () => { try { return typeof dcaMonthlyTotal === 'function' && S.dca ? dcaMonthlyTotal(S.dca.programs || [], _dayKey(Date.now())) : 0; } catch (e) { return 0; } };
 
@@ -17,7 +19,11 @@ function synFireHTML(d: { wealth: { financial: number } }) {
   const spending = set.spending ?? _fireProfileSpending();
   const monthly = _fireMonthly();
   const plan = firePlan(d.wealth.financial, { ...set, spending }, _dayKey(Date.now()), monthly);
-  const sub = plan ? `Capital visé ${masked(plan.target)} · ${Math.round(plan.progress * 100)} % atteint` : 'Renseigne tes dépenses du mois';
+  // Résumé (retour de Julien, 12/12 : « 7 % atteint » seul n'était pas clair) : ce que l'on a, sur ce qu'il faut, puis la part
+  const pct = plan ? Math.floor(plan.progress * 100) : 0;
+  const sub = !plan ? 'Renseigne tes dépenses du mois'
+    : plan.reached ? `Capital visé atteint : ${_fireCur(plan.current)} pour ${_fireCur(plan.target)} visés`
+    : `${_fireCur(plan.current)} sur ${_fireCur(plan.target)} visés, soit ${pct} %`;
   const rateChips = FIRE_RATES.map(r => `<button class="syn-chip${(plan ? plan.rate : (set.rate ?? 4)) === r ? ' on' : ''}" data-fire-rate="${r}">${String(r).replace('.', ',')} %</button>`).join('');
   const input = (id: string, label: string, value: string, ph: string) => `<label class="form-label" for="${id}" style="display:block;margin-top:10px">${label}</label>
     <input class="form-input" id="${id}" inputmode="decimal" value="${esc(value)}" placeholder="${esc(ph)}">`;
@@ -25,9 +31,11 @@ function synFireHTML(d: { wealth: { financial: number } }) {
       <span>À ${String(s.ret).replace('.', ',')} % par an</span>
       <span class="t-num" style="font-weight:700">${s.years === 0 ? 'atteint' : s.years == null ? 'plus de 60 ans' : `${s.year} <span class="t-sm">(${s.years < 1 ? 'moins d\'un an' : Math.round(s.years) + ' ans'})</span>`}</span></div>`).join('') : '';
   const body = plan ? `<div style="margin-top:14px">
-      <div class="row" style="justify-content:space-between;font-size:13px"><span>Patrimoine financier</span><span class="t-num" style="font-weight:700">${masked(plan.current)}</span></div>
-      <div class="bar-track" style="margin:8px 0"><div style="width:${(plan.progress * 100).toFixed(1)}%;background:var(--gain)"></div></div>
-      <div class="t-sm">${plan.reached ? 'Capital visé atteint : tes placements couvriraient tes dépenses au taux de retrait choisi.' : `Il manque ${masked(plan.target - plan.current)}.`}</div>
+      <div class="row" style="justify-content:space-between;font-size:13px"><span>Patrimoine financier aujourd'hui</span><span class="t-num" style="font-weight:700">${_fireCur(plan.current)}</span></div>
+      <div class="row" style="justify-content:space-between;font-size:13px;margin-top:4px"><span>Capital visé</span><span class="t-num" style="font-weight:700">${_fireCur(plan.target)}</span></div>
+      <div class="bar-track" style="margin:8px 0 4px" role="img" aria-label="${pct} % du capital visé"><div style="width:${(plan.progress * 100).toFixed(1)}%;background:var(--gain)"></div></div>
+      <div class="t-sm" style="text-align:right">${pct} % du capital visé</div>
+      <div class="t-sm">${plan.reached ? 'Capital visé atteint : tes placements couvriraient tes dépenses au taux de retrait choisi.' : `Il manque ${_fireCur(plan.target - plan.current)}.`}</div>
       ${plan.reached ? '' : `<div class="t-label" style="margin-top:12px">Arrivée${plan.saving ? ` en investissant ${masked(plan.saving)} par mois` : ' sans nouvel investissement'}</div>${scen}`}
     </div>` : '';
   return `<details class="syn-fold" id="syn-fire"${_fire.open ? ' open' : ''}><summary><span><b>Indépendance financière</b><br><span class="t-sm">${sub}</span></span></summary>

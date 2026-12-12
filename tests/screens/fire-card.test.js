@@ -10,18 +10,21 @@ const make = (init, user = { name: '' }, monthly = 0) => loadClassic('js/screens
   exports: ['synFireHTML'],
 });
 
+const norm = h => h.replace(/[\u202f\u00a0]/g, ' ');
+
 describe('section « Indépendance financière »', () => {
   it('sans dépenses : invitation à les saisir', () => {
     expect(make({}).synFireHTML({ wealth: { financial: 100000 } })).toContain('Renseigne tes dépenses du mois');
   });
   it('dépenses du profil investisseur reprises tant qu aucune n est saisie ici', () => {
-    const h = make({}, { name: '', risk: { spending: 2000 } }).synFireHTML({ wealth: { financial: 300000 } });
-    expect(h).toContain('Capital visé 600000 € · 50 % atteint');
+    const h = norm(make({}, { name: '', risk: { spending: 2000 } }).synFireHTML({ wealth: { financial: 300000 } }));
+    expect(h).toContain('300 000 € sur 600 000 € visés, soit 50 %');   // ce que l'on a, sur ce qu'il faut, puis la part
+    expect(h).toContain('50 % du capital visé');
   });
   it('épargne = investissement programmé, affiché sans champ de saisie ; progression, manque, trois rendements', () => {
-    const h = make({ 'patrimoine-fire-real': '{"spending":3000,"rate":4}' }, undefined, 1500).synFireHTML({ wealth: { financial: 200000 } });
-    expect(h).toContain('Capital visé 900000 €');
-    expect(h).toContain('Il manque 700000 €');
+    const h = norm(make({ 'patrimoine-fire-real': '{"spending":3000,"rate":4}' }, undefined, 1500).synFireHTML({ wealth: { financial: 200000 } }));
+    expect(h).toContain('200 000 € sur 900 000 € visés, soit 22 %');
+    expect(h).toContain('Il manque 700 000 €');
     expect(h).toContain('1500 € par mois');
     expect(h).toContain('en investissant 1500 € par mois');
     expect(h).not.toContain('js-fire-saving');
@@ -36,6 +39,16 @@ describe('section « Indépendance financière »', () => {
     expect(h).toContain('sans nouvel investissement');
   });
   it('capital atteint', () => {
-    expect(make({ 'patrimoine-fire-real': '{"spending":1000,"rate":4}' }).synFireHTML({ wealth: { financial: 400000 } })).toContain('Capital visé atteint');
+    expect(norm(make({ 'patrimoine-fire-real': '{"spending":1000,"rate":4}' }).synFireHTML({ wealth: { financial: 400000 } }))).toContain('Capital visé atteint : 400 000 € pour 300 000 € visés');
+  });
+  it('mode discret : aucun montant en clair', () => {
+    const t = loadClassic('js/screens/fire.ts', {
+      globals: { ...F, S: { isDemo: false, user: { name: '' }, privacy: true, dca: { programs: [] } }, localStorage: store({ 'patrimoine-fire-real': '{"spending":3000}' }),
+        masked: () => '●●●', esc: s => globalThis.PU.esc(s), _dayKey: () => '2026-12-11', dcaMonthlyTotal: () => 0 },
+      exports: ['synFireHTML'],
+    });
+    const h = norm(t.synFireHTML({ wealth: { financial: 200000 } }));
+    expect(h).not.toMatch(/\d{3} \d{3} €/);
+    expect(h).toContain('●●● sur ●●● visés, soit 22 %');
   });
 });
