@@ -190,17 +190,17 @@ describe('validation du formulaire d\'un DCA', () => {
   const accounts = [{ id: 'a1' }, { id: 'a2' }];
   it('DCA valide', () => expect(D.dcaProgramError(prog(), accounts)).toBeNull());
   it.each([
-    ['sans nom', { name: ' ' }, "Donne un nom à l'investissement programmé"],
-    ['fréquence inconnue', { freq: 'year' }, 'Choisis une fréquence'],
+    ['sans nom', { name: ' ' }, "Donnez un nom à l'investissement programmé"],
+    ['fréquence inconnue', { freq: 'year' }, 'Choisissez une fréquence'],
     ['jour du mois 32', { day: 32 }, 'Jour du mois entre 1 et 31'],
     ['jour de semaine 8', { freq: 'week', day: 8 }, 'Choisis le jour de la semaine'],
     ['date vide', { from: '' }, 'Indique une date de début valide'],
     ['sans titre', { lines: [] }, 'Ajoute au moins un titre'],
     ['titre vide', { lines: [{ ticker: '', accId: 'a1', amount: 10 }] }, 'Choisis le titre de chaque ligne'],
     ['doublon sur le même compte', { lines: [{ ticker: 'MC', accId: 'a1', amount: 10 }, { ticker: 'MC', accId: 'a1', amount: 5 }] }, 'Un titre apparaît deux fois sur le même compte'],
-    ['compte manquant', { lines: [{ ticker: 'MC', accId: '', amount: 10 }] }, 'Choisis le compte de chaque ligne'],
-    ['compte supprimé', { lines: [{ ticker: 'MC', accId: 'zz', amount: 10 }] }, 'Choisis le compte de chaque ligne'],
-    ['montant nul', { lines: [{ ticker: 'MC', accId: 'a1', amount: 0 }] }, 'Indique un montant pour chaque ligne'],
+    ['compte manquant', { lines: [{ ticker: 'MC', accId: '', amount: 10 }] }, 'Choisissez le compte de chaque ligne'],
+    ['compte supprimé', { lines: [{ ticker: 'MC', accId: 'zz', amount: 10 }] }, 'Choisissez le compte de chaque ligne'],
+    ['montant nul', { lines: [{ ticker: 'MC', accId: 'a1', amount: 0 }] }, 'Indiquez un montant pour chaque ligne'],
   ])('refuse : %s', (_, over, msg) => expect(D.dcaProgramError(prog(over), accounts)).toBe(msg));
   it('le même titre sur deux comptes différents est accepté', () => {
     expect(D.dcaProgramError(prog({ lines: [{ ticker: 'MC', accId: 'a1', amount: 10 }, { ticker: 'MC', accId: 'a2', amount: 5 }] }), accounts)).toBeNull();

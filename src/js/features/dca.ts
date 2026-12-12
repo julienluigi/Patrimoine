@@ -254,7 +254,7 @@ function renderDcaDetail(p: DcaProgram) {
 
 function renderDcaGoals(monthly: number, today: string) {
   const sec = _dcaSec('Objectifs', '<div class="dr-btn" id="js-goal-add" style="font-size:18px">+</div>');
-  if (!S.dca.goals.length) return sec + `<div class="t-sm px" style="padding-bottom:8px">Aucun objectif. Ajoute un montant cible et une date pour savoir si tes investissements programmés y mènent.</div>`;
+  if (!S.dca.goals.length) return sec + `<div class="t-sm px" style="padding-bottom:8px">Aucun objectif. Ajoutez un montant cible et une date pour savoir si vos investissements programmés y mènent.</div>`;
   return sec + `<div class="s-group">` + S.dca.goals.map(g => {
     const c = dcaGoalCalc(g, monthly, today);
     return `<div class="s-item tap" data-goal="${g.id}" style="flex-wrap:wrap">

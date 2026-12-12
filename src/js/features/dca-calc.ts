@@ -272,8 +272,8 @@ function dcaMigrate(d: DcaState | DcaLegacyState, today: string): DcaState {
 // ═══════════════════════════════════════════════
 // DCA saisi → message d'erreur ou null. accounts : comptes existants (chaque ligne doit en viser un).
 function dcaProgramError(p: Omit<DcaProgram, 'id'>, accounts: readonly { id: string }[]) {
-  if (!String(p.name || '').trim()) return "Donne un nom à l'investissement programmé";
-  if (!DCA_FREQS[p.freq]) return 'Choisis une fréquence';
+  if (!String(p.name || '').trim()) return "Donnez un nom à l'investissement programmé";
+  if (!DCA_FREQS[p.freq]) return 'Choisissez une fréquence';
   if (_dcaWeekly(p.freq) ? !(Number.isInteger(p.day) && p.day >= 1 && p.day <= 7) : !(Number.isInteger(p.day) && p.day >= 1 && p.day <= 31))
     return _dcaWeekly(p.freq) ? 'Choisis le jour de la semaine' : 'Jour du mois entre 1 et 31';
   if (!dcaValidYmd(p.from)) return 'Indique une date de début valide';
@@ -281,8 +281,8 @@ function dcaProgramError(p: Omit<DcaProgram, 'id'>, accounts: readonly { id: str
   if (p.lines.some(l => !l.ticker)) return 'Choisis le titre de chaque ligne';
   const keys = p.lines.map(l => l.ticker + '|' + l.accId);
   if (new Set(keys).size !== keys.length) return 'Un titre apparaît deux fois sur le même compte';
-  if (p.lines.some(l => !l.accId || !(accounts || []).some(a => a.id === l.accId))) return 'Choisis le compte de chaque ligne';
-  if (p.lines.some(l => !(l.amount > 0))) return 'Indique un montant pour chaque ligne';
+  if (p.lines.some(l => !l.accId || !(accounts || []).some(a => a.id === l.accId))) return 'Choisissez le compte de chaque ligne';
+  if (p.lines.some(l => !(l.amount > 0))) return 'Indiquez un montant pour chaque ligne';
   return null;
 }
 function dcaGoalError(g: DcaGoal) {

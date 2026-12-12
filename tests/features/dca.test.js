@@ -237,9 +237,9 @@ describe('DCA : saisie', () => {
     expect(t.S.dca.programs[0].lines[0]).toMatchObject({ amount: 200, pct: 100 });
   });
   it.each([
-    ['sans nom', { name: '' }, [['pea', '10']], "Donne un nom à l'investissement programmé"],
-    ['sans compte', {}, [['', '10']], 'Choisis le compte de chaque ligne'],
-    ['montant vide', {}, [['pea', '']], 'Indique un montant pour chaque ligne'],
+    ['sans nom', { name: '' }, [['pea', '10']], "Donnez un nom à l'investissement programmé"],
+    ['sans compte', {}, [['', '10']], 'Choisissez le compte de chaque ligne'],
+    ['montant vide', {}, [['pea', '']], 'Indiquez un montant pour chaque ligne'],
   ])('refuse : %s', (_, form, lines, msg) => {
     const t = setup();
     t.api.openDcaForm(); fill(t, form);
