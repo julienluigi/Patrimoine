@@ -14,7 +14,7 @@ function pillar3aCardHTML(acc: AppAccount) {
   const st = pillar3aStatus(S.accounts, _dayKey(Date.now()), conv);
   const c = st.current;
   const n3a = S.accounts.filter(a => !a.observer && isPillar3aAccount(a)).length;
-  const scope = n3a > 1 ? `tes ${n3a} comptes 3a` : 'ton compte 3a';
+  const scope = n3a > 1 ? `vos ${n3a} comptes 3a` : 'votre compte 3a';
   const head = st.remaining > 0
     ? _p3Row(`Reste à verser en ${st.year}`, chf(st.remaining))
     : `<div class="t-sm" style="margin:2px 0 4px;color:var(--gain);font-weight:700">Plafond ${st.year} atteint ✓</div>`;
@@ -23,7 +23,7 @@ function pillar3aCardHTML(acc: AppAccount) {
     : '';
   const buyIn = !st.openGaps ? ''
     : st.buyInNow ? `<div class="t-sm" style="margin-top:6px">Rachat possible en ${st.year} : jusqu'à <b>${chf(st.buyInRoom)}</b>, en plus du plafond de l'année.</div>`
-    : st.buyInRoom > 0 ? `<div class="t-sm" style="margin-top:6px">Un rachat n'est possible qu'une fois le plafond de l'année versé : après les ${chf(st.remaining)} restants, tu pourras racheter jusqu'à ${chf(st.buyInRoom)}.</div>`
+    : st.buyInRoom > 0 ? `<div class="t-sm" style="margin-top:6px">Un rachat n'est possible qu'une fois le plafond de l'année versé : après les ${chf(st.remaining)} restants, vous pourrez racheter jusqu'à ${chf(st.buyInRoom)}.</div>`
     : '';
   const over = st.rows.filter(r => r.over > 0).map(r => `<div class="t-sm" style="margin-top:6px;color:var(--loss)">${r.year} : ${chf(r.over)} versés au-delà du plafond et des rachats permis, a priori non déductibles.</div>`).join('');
   const lost = st.lost.map(l => `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Lacune ${l.year} rachetée en partie en ${l.in} : une lacune ne se rachète qu'une fois, les ${chf(l.amount)} restants ne sont plus rattrapables.</div>`).join('');
@@ -32,6 +32,6 @@ function pillar3aCardHTML(acc: AppAccount) {
     <div class="t-label" style="margin-bottom:6px">Versements 3a</div>
     ${_p3Row(`Versé en ${st.year}`, `${chf(c.ordinary + c.buyIn)} <span class="t-sm">/ ${chf(c.max)}</span>`)}
     ${head}${gaps}${buyIn}${over}${lost}${unknown}
-    <div class="t-sm" style="margin-top:8px;color:var(--text3)">Plafond par personne, ici ${scope}, pour un salarié affilié à une caisse de pension. Lacunes nées depuis 2025, rattrapables 10 ans, avec un revenu soumis à l'AVS les deux années. La déduction dépend de ton statut fiscal (quasi-résident à Genève, par exemple).</div>
+    <div class="t-sm" style="margin-top:8px;color:var(--text3)">Plafond par personne, ici ${scope}, pour un salarié affilié à une caisse de pension. Lacunes nées depuis 2025, rattrapables 10 ans, avec un revenu soumis à l'AVS les deux années. La déduction dépend de votre statut fiscal (quasi-résident à Genève, par exemple).</div>
   </div>`;
 }

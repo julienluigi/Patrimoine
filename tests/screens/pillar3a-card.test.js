@@ -26,7 +26,7 @@ describe('carte « Versements 3a »', () => {
     const a = acc([dep('2025-06-01', 7258), dep('2026-01-05', 4000)]), b = acc([dep('2026-02-01', 3258)], { id: 'b' });
     const h = make([a, b], '2026-12-11').pillar3aCardHTML(a);
     expect(h).toContain('Plafond 2026 atteint');
-    expect(h).toContain('tes 2 comptes 3a');
+    expect(h).toContain('vos 2 comptes 3a');
     expect(h).not.toContain('Lacunes rattrapables');
   });
   it('lacune rachetée en partie : le reste perdu est signalé (12/12)', () => {
