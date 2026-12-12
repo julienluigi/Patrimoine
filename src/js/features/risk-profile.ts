@@ -41,7 +41,7 @@ function riskAgeCap(age: number) { return Math.max(20, _round5(110 - age)); }
 function riskAnswersError(a: Partial<RiskAnswers>, today: string) {
   const y = Number(today.slice(0, 4));
   if (!Number.isInteger(a.birthYear) || a.birthYear! < y - 110 || a.birthYear! > y - 15) return 'Indiquez votre année de naissance (4 chiffres)';
-  for (const q of RISK_QUESTIONS) if (!Number.isInteger(a[q.key]) || a[q.key]! < 0 || a[q.key]! > 3) return 'Réponds à chaque question';
+  for (const q of RISK_QUESTIONS) if (!Number.isInteger(a[q.key]) || a[q.key]! < 0 || a[q.key]! > 3) return 'Répondez à chaque question';
   if (a.spending != null && !(Number.isFinite(a.spending) && a.spending >= 0)) return 'Les dépenses du mois doivent être un montant positif';
   return '';
 }

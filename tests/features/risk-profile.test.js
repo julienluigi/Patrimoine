@@ -19,8 +19,8 @@ describe('questionnaire', () => {
     expect(R.riskAnswersError(ans(), TODAY)).toBe('');
     expect(R.riskAnswersError(ans({ birthYear: 2020 }), TODAY)).toMatch(/année de naissance/);
     expect(R.riskAnswersError(ans({ birthYear: 85 }), TODAY)).toMatch(/année de naissance/);
-    expect(R.riskAnswersError(ans({ loss: undefined }), TODAY)).toBe('Réponds à chaque question');
-    expect(R.riskAnswersError(ans({ reaction: 4 }), TODAY)).toBe('Réponds à chaque question');
+    expect(R.riskAnswersError(ans({ loss: undefined }), TODAY)).toBe('Répondez à chaque question');
+    expect(R.riskAnswersError(ans({ reaction: 4 }), TODAY)).toBe('Répondez à chaque question');
     expect(R.riskAnswersError(ans({ spending: -1 }), TODAY)).toMatch(/positif/);
     expect(R.riskAnswersError(ans({ spending: 2500 }), TODAY)).toBe('');
   });
