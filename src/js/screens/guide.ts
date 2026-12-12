@@ -32,7 +32,7 @@ function _gdTile(a: GuideArticle) {
 }
 function _gdResultsHTML(q: string) {
   const r = guideSearch(q);
-  if (!r.articles.length && !r.terms.length) return `<div class="t-sm" style="padding:8px 0">Rien trouvé pour « ${esc(q)} ». Essaie un autre mot, ou parcours les rubriques.</div>`;
+  if (!r.articles.length && !r.terms.length) return `<div class="t-sm" style="padding:8px 0">Rien trouvé pour « ${esc(q)} ». Essayez un autre mot, ou parcourez les rubriques.</div>`;
   return `${r.articles.map(a => `<button type="button" class="gd-row" data-gd="${a.id}"><b>${esc(a.title)}</b><span class="t-sm">${esc(a.sub)}</span></button>`).join('')}
     ${r.terms.map(([t, d]) => `<div class="gd-term"><b>${esc(t)}</b><span class="t-sm">${esc(d)}</span></div>`).join('')}`;
 }
@@ -45,7 +45,7 @@ function _gdHomeHTML() {
       <label class="gd-search"><span class="sr-only">Rechercher dans le guide</span>
         <input type="search" id="gd-q" class="form-input" placeholder="Rechercher : PRU, apport, crédit…" value="${esc(_gd.q)}" autocomplete="off"></label>
       <div id="gd-results" class="gd-results"${_gd.q.trim() ? '' : ' hidden'}>${_gd.q.trim() ? _gdResultsHTML(_gd.q) : ''}</div>
-      ${ctx ? `<button type="button" class="gd-ctx" data-gd="${ctx.id}"><span class="t-sm">Tu étais sur</span><b>${esc(ctx.title)}</b><span class="gd-ctx-go">Lire l'aide ›</span></button>` : ''}
+      ${ctx ? `<button type="button" class="gd-ctx" data-gd="${ctx.id}"><span class="t-sm">Vous étiez sur</span><b>${esc(ctx.title)}</b><span class="gd-ctx-go">Lire l'aide ›</span></button>` : ''}
       <div class="gd-tiles">${guideArticles().map(_gdTile).join('')}</div>
       <button type="button" class="gd-row gd-gloss" id="gd-gloss"><b>Lexique</b><span class="t-sm">PRU, ETF, apport, volatilité… ${GUIDE_GLOSSARY.length} mots expliqués</span></button>
     </div><div style="height:24px"></div>`;

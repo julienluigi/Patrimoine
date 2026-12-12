@@ -128,7 +128,7 @@ describe('ouverture / fermeture', () => {
     expect(t.els.drawer.classList.contains('show')).toBe(false);
     expect(() => t.docH.click({ target: { closest: sel => (sel === '.help-btn' ? {} : null) } })).not.toThrow();
   });
-  it('ligne « Guide de l\'application » du menu (si le guide est chargé) : ferme le tiroir et ouvre le guide', () => {
+  it('ligne « Guide de l\'application » du menu (si le guide est chargé) : fermez le tiroir et ouvrez le guide', () => {
     let t = make();
     t.renderDrawer();
     expect(t.html()).not.toContain('js-drawer-guide');

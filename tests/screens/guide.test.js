@@ -92,12 +92,12 @@ describe('écran Guide', () => {
     S.screen = 'guide'; calls.length = 0; m.openGuide();
     expect(calls).toEqual([]);
   });
-  it('accueil : recherche, « Tu étais sur », toutes les rubriques, lexique', () => {
+  it('accueil : recherche, « Vous étiez sur », toutes les rubriques, lexique', () => {
     const m = load();
     Object.assign(m._gd, { view: 'home', id: null, q: '', from: 'immo' });
     const html = m.renderGuide();
     expect(html).toContain('id="gd-q"');
-    expect(html).toMatch(/Tu étais sur<\/span><b>Immobilier et crédits<\/b>/);
+    expect(html).toMatch(/Vous étiez sur<\/span><b>Immobilier et crédits<\/b>/);
     expect((html.match(/class="gd-tile"/g) || []).length).toBe(G.guideArticles().length);
     expect(html).toContain(`${G.GUIDE_GLOSSARY.length} mots expliqués`);
   });
