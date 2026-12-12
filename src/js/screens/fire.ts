@@ -21,7 +21,7 @@ function synFireHTML(d: { wealth: { financial: number } }) {
   const plan = firePlan(d.wealth.financial, { ...set, spending }, _dayKey(Date.now()), monthly);
   // Résumé (retour de Julien, 12/12 : « 7 % atteint » seul n'était pas clair) : ce que l'on a, sur ce qu'il faut, puis la part
   const pct = plan ? Math.floor(plan.progress * 100) : 0;
-  const sub = !plan ? 'Renseigne tes dépenses du mois'
+  const sub = !plan ? 'Renseignez vos dépenses du mois'
     : plan.reached ? `Capital visé atteint : ${_fireCur(plan.current)} pour ${_fireCur(plan.target)} visés`
     : `${_fireCur(plan.current)} sur ${_fireCur(plan.target)} visés, soit ${pct} %`;
   const rateChips = FIRE_RATES.map(r => `<button class="syn-chip${(plan ? plan.rate : (set.rate ?? 4)) === r ? ' on' : ''}" data-fire-rate="${r}">${String(r).replace('.', ',')} %</button>`).join('');
@@ -35,13 +35,13 @@ function synFireHTML(d: { wealth: { financial: number } }) {
       <div class="row" style="justify-content:space-between;font-size:13px;margin-top:4px"><span>Capital visé</span><span class="t-num" style="font-weight:700">${_fireCur(plan.target)}</span></div>
       <div class="bar-track" style="margin:8px 0 4px" role="img" aria-label="${pct} % du capital visé"><div style="width:${(plan.progress * 100).toFixed(1)}%;background:var(--gain)"></div></div>
       <div class="t-sm" style="text-align:right">${pct} % du capital visé</div>
-      ${plan.reached ? '' : `<div class="t-sm" style="margin-top:8px;line-height:1.5">Concrètement : en retirant ${String(plan.rate).replace('.', ',')} % par an, tes placements paieraient déjà ${_fireCur(plan.current * plan.rate / 100 / 12)} par mois, soit ${pct} % de tes ${_fireCur(plan.target * plan.rate / 100 / 12)} de dépenses mensuelles.</div>`}
-      <div class="t-sm">${plan.reached ? 'Capital visé atteint : tes placements couvriraient tes dépenses au taux de retrait choisi.' : `Il manque ${_fireCur(plan.target - plan.current)}.`}</div>
+      ${plan.reached ? '' : `<div class="t-sm" style="margin-top:8px;line-height:1.5">Concrètement : en retirant ${String(plan.rate).replace('.', ',')} % par an, vos placements paieraient déjà ${_fireCur(plan.current * plan.rate / 100 / 12)} par mois, soit ${pct} % de vos ${_fireCur(plan.target * plan.rate / 100 / 12)} de dépenses mensuelles.</div>`}
+      <div class="t-sm">${plan.reached ? 'Capital visé atteint : vos placements couvriraient vos dépenses au taux de retrait choisi.' : `Il manque ${_fireCur(plan.target - plan.current)}.`}</div>
       ${plan.reached ? '' : `<div class="t-label" style="margin-top:12px">Arrivée${plan.saving ? ` en investissant ${masked(plan.saving)} par mois` : ' sans nouvel investissement'}</div>${scen}`}
     </div>` : '';
   return `<details class="syn-fold" id="syn-fire"${_fire.open ? ' open' : ''}><summary><span><b>Indépendance financière</b><br><span class="t-sm">${sub}</span></span></summary>
     <div class="syn-fold-body">
-      <div class="t-sm" style="line-height:1.5">Le jour où tes placements peuvent payer tes dépenses : capital visé = dépenses de l'année ÷ taux de retrait. À 4 %, il faut 25 fois ses dépenses annuelles.</div>
+      <div class="t-sm" style="line-height:1.5">Le jour où vos placements peuvent payer vos dépenses : capital visé = dépenses de l'année ÷ taux de retrait. À 4 %, il faut 25 fois ses dépenses annuelles.</div>
       ${input('js-fire-spending', 'Dépenses du mois', _fireNum(spending), 'ex. 3 000')}
       <div class="form-label" style="margin-top:10px">Investissement programmé</div>
       <div class="row" style="justify-content:space-between;gap:10px;align-items:center;margin-top:6px">
