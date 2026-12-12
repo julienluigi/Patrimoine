@@ -25,7 +25,7 @@ function lppCardHTML(acc: AppAccount) {
 
   if (_lppEditId === acc.id) {
     const c = acc.lpp || { date: '' };
-    return box(`<div class="t-sm">Recopie les chiffres du certificat annuel de ta caisse de pension (ou de ta fondation de libre passage).</div>
+    return box(`<div class="t-sm">Recopiez les chiffres du certificat annuel de votre caisse de pension (ou de votre fondation de libre passage).</div>
       ${_lppInput('js-lpp-date', 'Date du certificat', c.date, 'date')}
       ${_lppInput('js-lpp-avoir', `Avoir de vieillesse (${esc(ccy)})`, c.avoir)}
       ${_lppInput('js-lpp-capital', `Capital projeté à la retraite (${esc(ccy)})`, c.capital)}
@@ -41,14 +41,14 @@ function lppCardHTML(acc: AppAccount) {
 
   const balanceAt = (d: string) => typeof savingsBalanceAt === 'function' ? savingsBalanceAt(acc, d) : (acc.value || 0);
   const s = lppSummary(acc, balanceAt);
-  if (!s) return box(`<div class="t-sm">Ton certificat annuel donne ce que le solde ne dit pas : le capital et la rente attendus à la retraite, et le rachat que tu peux encore faire.</div>
+  if (!s) return box(`<div class="t-sm">Votre certificat annuel donne ce que le solde ne dit pas : le capital et la rente attendus à la retraite, et le rachat que vous pouvez encore faire.</div>
     <div class="tap" id="js-lpp-edit" style="margin-top:8px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer">＋ Saisir le certificat</div>`);
 
   const gapTxt = s.gap == null || s.gap === 0 ? ''
-    : s.gap > 0 ? `<div class="t-sm" style="margin-top:6px">Le solde saisi au ${fmtDate(s.date)} est inférieur de ${amt(s.gap)} à l'avoir du certificat : ajoute la différence en versement (cotisations) ou en intérêts.</div>`
-    : `<div class="t-sm" style="margin-top:6px">Le solde saisi au ${fmtDate(s.date)} dépasse de ${amt(-s.gap)} l'avoir du certificat : vérifie les mouvements de cette période.</div>`;
-  const stale = lppCertificateStale(s, today) ? `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Certificat de plus de 15 mois : le nouveau est sans doute disponible auprès de ta caisse.</div>` : '';
-  const buyIn = s.buyIn ? `<div class="t-sm" style="margin-top:6px">Un rachat se déduit du revenu imposable selon ton statut fiscal (quasi-résident à Genève, par exemple) : vérifie avec ta caisse ou ta fiduciaire. Ce qui provient d'un rachat ne peut pas être retiré en capital pendant ${LPP_BUYIN_LOCK_YEARS} ans.</div>` : '';
+    : s.gap > 0 ? `<div class="t-sm" style="margin-top:6px">Le solde saisi au ${fmtDate(s.date)} est inférieur de ${amt(s.gap)} à l'avoir du certificat : ajoutez la différence en versement (cotisations) ou en intérêts.</div>`
+    : `<div class="t-sm" style="margin-top:6px">Le solde saisi au ${fmtDate(s.date)} dépasse de ${amt(-s.gap)} l'avoir du certificat : vérifiez les mouvements de cette période.</div>`;
+  const stale = lppCertificateStale(s, today) ? `<div class="t-sm" style="margin-top:6px;color:#F59E0B">Certificat de plus de 15 mois : le nouveau est sans doute disponible auprès de votre caisse.</div>` : '';
+  const buyIn = s.buyIn ? `<div class="t-sm" style="margin-top:6px">Un rachat se déduit du revenu imposable selon votre statut fiscal (quasi-résident à Genève, par exemple) : vérifiez avec votre caisse ou votre fiduciaire. Ce qui provient d'un rachat ne peut pas être retiré en capital pendant ${LPP_BUYIN_LOCK_YEARS} ans.</div>` : '';
   return box(`${_lppRow('Certificat du', fmtDate(s.date))}
     ${s.avoir != null ? _lppRow('Avoir de vieillesse', amt(s.avoir)) : ''}
     ${s.capital != null ? _lppRow('Capital projeté à la retraite', amt(s.capital)) : ''}

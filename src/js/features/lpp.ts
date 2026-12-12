@@ -33,7 +33,7 @@ function lppAmount(raw: unknown): number | null {
 // Saisie du certificat → { cert } ou { error }. Date obligatoire, pas dans le futur ; au moins un montant.
 function lppCertificateInput(raw: { date?: string; avoir?: unknown; capital?: unknown; pension?: unknown; buyIn?: unknown }, today: string): { cert?: LppCertificate; error?: string } {
   const date = String(raw.date || '').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Indique la date du certificat' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Indiquez la date du certificat' };
   if (date > today) return { error: 'La date du certificat ne peut pas être dans le futur' };
   const cert: LppCertificate = { date };
   const labels: Record<string, string> = { avoir: 'Avoir de vieillesse', capital: 'Capital projeté', pension: 'Rente projetée', buyIn: 'Rachat possible' };
@@ -42,7 +42,7 @@ function lppCertificateInput(raw: { date?: string; avoir?: unknown; capital?: un
     if (Number.isNaN(v)) return { error: `${labels[k]} : montant illisible` };
     if (v != null) cert[k] = v;
   }
-  if (!['avoir', 'capital', 'pension', 'buyIn'].some(k => cert[k as keyof LppCertificate] != null)) return { error: 'Saisis au moins un montant du certificat' };
+  if (!['avoir', 'capital', 'pension', 'buyIn'].some(k => cert[k as keyof LppCertificate] != null)) return { error: 'Saisissez au moins un montant du certificat' };
   return { cert };
 }
 

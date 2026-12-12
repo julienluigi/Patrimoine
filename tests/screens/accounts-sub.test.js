@@ -41,7 +41,7 @@ describe('liste des comptes : 2e pilier (12/12)', () => {
     globals: { SCREEN_BIND: {}, ACCOUNT_TYPE_INFO: { '2e pilier (LPP)': {} }, isSavingsAccount: () => true, isLppType: t => t === '2e pilier (LPP)' },
     exports: ['accListSub'],
   });
-  it('affiche « 2e pilier (LPP) », pas « Livret »', () => {
+  it('affichez « 2e pilier (LPP) », pas « Livret »', () => {
     expect(C.accListSub({ type: '2e pilier (LPP)', holdings: [], bank: 'CPEG' })).toBe('2e pilier (LPP) · CPEG');
   });
 });
