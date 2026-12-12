@@ -12,7 +12,7 @@ const make = (accounts, init = {}) => loadClassic('js/screens/family-file.ts', {
 
 describe('écran « Dossier pour mes proches »', () => {
   const accounts = [{ id: 'av', name: 'AV <test>', type: 'Assurance-Vie', bank: 'Spirica', value: 1000, currency: 'EUR' }, { id: 'la', name: 'Livret A', type: 'Livret A', value: 10, currency: 'EUR' }];
-  it('comptes avec champ bénéficiaires pour les contrats seulement, biens, contacts, partage ; noms échappés', () => {
+  it('comptes avec champ bénéficiaires pour les contrats seulement, biens, contacts, partagez ; noms échappés', () => {
     const h = make(accounts, { 'patrimoine-proches-real': '{"beneficiaries":{"av":"Mon conjoint"},"updatedAt":"2026-12-01"}' }).familyFileScreenHTML();
     expect(h).toContain('Comptes et contrats (2)');
     expect((h.match(/data-ff-benef=/g) || []).length).toBe(1);

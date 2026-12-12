@@ -64,7 +64,7 @@ function familyFileScreenHTML() {
   return `${backBarHTML()}
   <div style="padding:6px 20px 0">
     <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Dossier pour mes proches</div>
-    <div class="t-sm" style="margin-top:6px;line-height:1.5">Ce que ta famille doit savoir si tu ne peux plus gérer tes affaires : tes comptes et contrats, qui en hérite, qui appeler, où sont les papiers. Rien ne quitte ton téléphone : imprime le dossier (ou enregistre-le en PDF) et range-le avec tes papiers.${data.updatedAt ? ` Mis à jour le ${fmtDate(data.updatedAt)}.` : ''}</div>
+    <div class="t-sm" style="margin-top:6px;line-height:1.5">Ce que votre famille doit savoir si vous ne pouvez plus gérer vos affaires : vos comptes et contrats, qui en hérite, qui appeler, où sont les papiers. Rien ne quitte votre téléphone : imprimez le dossier (ou enregistrez-le en PDF) et range-le avec vos papiers.${data.updatedAt ? ` Mis à jour le ${fmtDate(data.updatedAt)}.` : ''}</div>
   </div>
   <div class="s-section">Comptes et contrats (${accs.length})</div>
   <div class="s-group">${accRows || '<div class="s-item"><div class="s-sub">Aucun compte.</div></div>'}</div>
@@ -74,14 +74,14 @@ function familyFileScreenHTML() {
   <div class="s-section">Où trouver les papiers</div>
   <div class="s-group"><div class="s-item" style="flex-direction:column;align-items:stretch">${field('id="ff-docs"', data.documents || '', 'ex. classeur bleu du bureau ; contrats d\'assurance dans le coffre ; mots de passe dans le gestionnaire…', 3)}</div></div>
   <div class="s-section">Message</div>
-  <div class="s-group"><div class="s-item" style="flex-direction:column;align-items:stretch">${field('id="ff-msg"', data.message || '', 'Ce que tu veux dire à tes proches (facultatif)', 3)}</div></div>
+  <div class="s-group"><div class="s-item" style="flex-direction:column;align-items:stretch">${field('id="ff-msg"', data.message || '', 'Ce que vous voulez dire à vos proches (facultatif)', 3)}</div></div>
   <div class="s-section">Partager le dossier</div>
   <div class="s-group">
     <div class="s-item tap" id="ff-amounts"><div class="flex1 col gap4"><div class="s-name">Montants dans le dossier</div><div class="s-sub">Valeur de chaque compte à la date du jour</div></div>${tog}</div>
     <div class="s-item tap" id="ff-print"><div class="flex1 col gap4"><div class="s-name">Imprimer ou enregistrer en PDF</div><div class="s-sub">Le dossier seul, en texte</div></div></div>
     <div class="s-item tap" id="ff-copy"><div class="flex1 col gap4"><div class="s-name">Copier le texte</div></div></div>
   </div>
-  <div class="t-sm" style="padding:14px 20px 30px;color:var(--text3);line-height:1.6">La clause bénéficiaire qui compte est celle du contrat, chez l'assureur ou la caisse : ce dossier sert d'aide-mémoire. Pense à le mettre à jour après un changement de compte ou de contrat.</div>`;
+  <div class="t-sm" style="padding:14px 20px 30px;color:var(--text3);line-height:1.6">La clause bénéficiaire qui compte est celle du contrat, chez l'assureur ou la caisse : ce dossier sert d'aide-mémoire. Pensez à le mettre à jour après un changement de compte ou de contrat.</div>`;
 }
 
 // Impression du texte seul : une feuille de style temporaire masque l'application le temps de l'impression
@@ -92,7 +92,7 @@ function _ffPrint(text: string) {
   document.body.appendChild(doc); document.head.appendChild(st);
   const clean = () => { doc.remove(); st.remove(); window.removeEventListener('afterprint', clean); };
   window.addEventListener('afterprint', clean);
-  try { window.print(); } catch (e) { toast('Impression impossible sur cet appareil : copie le texte'); }
+  try { window.print(); } catch (e) { toast('Impression impossible sur cet appareil : copiez le texte'); }
   setTimeout(clean, 60000);   // filet de sécurité si « afterprint » n'arrive pas
 }
 
