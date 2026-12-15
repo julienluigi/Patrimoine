@@ -38,6 +38,7 @@ interface CsvImportContext extends CsvPortfolio {
   conv?: ConvertFlowAmount;
   ids?: (prefix: string) => string;
 }
+interface CsvAccountDeclaration { abroad?: AbroadInfo | false }   // compte à l'étranger (formulaire 3916, js/features/abroad.ts)
 interface AppHolding { _csvNew?: boolean }
 
 const CSVF_COLS = [
@@ -222,6 +223,21 @@ function csvfParse(table: readonly (readonly string[])[]) {
       }
     } catch (e) { err((e as Error).message); }
   });
+  // Compte à l'étranger (formulaire 3916), sur la ligne Compte : Pays « France » = ouvert en France ; autre pays = à l'étranger,
+  // nature d'après Catégorie (compte bancaire par défaut) ; Pays vide = déduit du type et de la devise (js/features/abroad.ts)
+  const iPays = hdr.indexOf('pays'), iCat = hdr.indexOf('categorie');
+  const natures: Record<string, string> = typeof ABROAD_NATURES !== 'undefined' ? ABROAD_NATURES : {};
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i]; if (it.nature !== 'account' || iPays < 0) continue;
+    const pays = String(table[it.line - 1][iPays] || '').trim(), cat = iCat < 0 ? '' : String(table[it.line - 1][iCat] || '').trim();
+    if (!pays) continue;
+    if (_cfKey(pays) === 'france') { it.abroad = false; continue; }
+    const k = _cfKey(cat), alias: Record<string, string> = { banque: 'bank', assurance: 'insurance', crypto: 'crypto' };
+    const nature = !k ? 'bank' : (Object.keys(natures).find(x => _cfKey(x) === k || _cfKey(natures[x]) === k) || alias[k]);
+    if (!nature) { errors.push({ line: it.line, msg: `Nature du compte à l'étranger inconnue : « ${cat} » (${Object.values(natures).join(', ')})` }); items.splice(i, 1); continue; }
+    it.abroad = { country: _cfKey(pays) === 'etranger' ? '' : pays, nature: nature as AbroadInfo['nature'] };   // « Étranger » : pays à préciser
+  }
+  errors.sort((x, y) => x.line - y.line);
   return { items, errors };
 }
 
@@ -267,6 +283,11 @@ function csvfPlan(parsed: ReturnType<typeof csvfParse>, st: CsvImportContext) {
     if ((a.wallets || []).length) { bad(it, `Compte « ${a.name} » suivi par une adresse crypto`); return null; }
     return a;
   };
+  // Compte à l'étranger : seulement sur un compte créé par l'import (un compte déjà présent n'est jamais modifié)
+  items.forEach(it => {
+    if (it.nature !== 'account' || it.abroad === undefined) return;
+    const a = newAccounts.find(x => _cfName(x.name) === _cfName(it.account)); if (a) a.abroad = it.abroad;
+  });
   // Multi-ensemble des éléments déjà présents : un élément du fichier identique en consomme un (doublon), sinon il est ajouté
   const seen = new Map<string, number>();
   const takeDup = (key: string, existingCount: () => number) => {
@@ -419,6 +440,11 @@ function csvfExport(st: CsvPortfolio) {
       part: a.share && a.share < 100 ? n(a.share) : '', taux: a.rate != null ? n(a.rate) : '', observateur: a.observer ? 'oui' : '' });
     (a.cashflows || []).forEach(c => add({ nature: c.type === 'WIT' ? 'Retrait' : c.type === 'INT' ? 'Intérêts' : 'Apport', compte: a.name, date: c.date, montant: n(c.amount),
       devise: c.ccy || a.currency || '', note: c.note || '' }));
+    if (a.abroad !== undefined) {   // compte à l'étranger (3916) : choix de l'utilisateur, sur la ligne Compte
+      const r = rows.find(x => x[0] === 'Compte' && x[2] === a.name), c = (k: string) => CSVF_COLS.findIndex(([x]) => x === k);
+      const natures: Record<string, string> = typeof ABROAD_NATURES !== 'undefined' ? ABROAD_NATURES : {};
+      if (r) { r[c('pays')] = a.abroad === false ? 'France' : a.abroad.country || 'Étranger'; r[c('categorie')] = a.abroad === false ? '' : natures[a.abroad.nature] || a.abroad.nature; }
+    }
     (a.cashAdjust || []).forEach(x => Object.entries(x.balances || {}).forEach(([ccy, v]) =>
       add({ nature: 'Régularisation', compte: a.name, date: x.date, montant: n(v), devise: ccy })));
     (a.holdings || []).forEach(h => (h.transactions || []).forEach(t => add({
