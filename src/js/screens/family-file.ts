@@ -64,7 +64,7 @@ function familyFileScreenHTML() {
   return `${backBarHTML()}
   <div style="padding:6px 20px 0">
     <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">Dossier pour mes proches</div>
-    <div class="t-sm" style="margin-top:6px;line-height:1.5">Ce que votre famille doit savoir si vous ne pouvez plus gérer vos affaires : vos comptes et contrats, qui en hérite, qui appeler, où sont les papiers. Rien ne quitte votre téléphone : imprimez le dossier (ou enregistrez-le en PDF) et range-le avec vos papiers.${data.updatedAt ? ` Mis à jour le ${fmtDate(data.updatedAt)}.` : ''}</div>
+    <div class="t-sm" style="margin-top:6px;line-height:1.5">Ce que votre famille doit savoir si vous ne pouvez plus gérer vos affaires : vos comptes et contrats, qui en hérite, qui appeler, où sont les papiers. Rien ne quitte votre téléphone : imprimez le dossier (ou enregistrez-le en PDF) et rangez-le avec vos papiers.${data.updatedAt ? ` Mis à jour le ${fmtDate(data.updatedAt)}.` : ''}</div>
   </div>
   <div class="s-section">Comptes et contrats (${accs.length})</div>
   <div class="s-group">${accRows || '<div class="s-item"><div class="s-sub">Aucun compte.</div></div>'}</div>
