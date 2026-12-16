@@ -73,7 +73,10 @@ SCREEN_BIND.abroad = function (el) {
   }));
   el.querySelectorAll<HTMLElement>('[data-ab-none]').forEach(b => b.addEventListener('click', () => {
     const acc = find(b.dataset.abNone); if (!acc) return;
-    acc.abroad = false; save('Compte retiré de la liste');
+    const drop = () => { acc.abroad = false; save('Compte retiré de la liste'); };
+    // Compte déjà dans la liste : son pays et sa nature saisis seraient perdus, confirmation d'abord (16/12/2026)
+    if (!acc.abroad || typeof openConfirm !== 'function') return drop();
+    openConfirm(`Retirer « ${acc.name} » des comptes à déclarer ? Le pays et la nature saisis seront effacés.`, drop, 'Retirer');
   }));
   el.querySelectorAll<HTMLElement>('[data-ab-yes]').forEach(b => b.addEventListener('click', () => {
     const acc = find(b.dataset.abYes); if (!acc) return;

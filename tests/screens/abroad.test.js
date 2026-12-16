@@ -30,3 +30,34 @@ describe('écran « Comptes à l étranger »', () => {
     expect(make([accounts[2]]).abroadSettingsRowHTML()).toContain('Aucun compte');
   });
 });
+
+describe('écran « Comptes à l étranger » : retirer un compte de la liste (16/12/2026)', () => {
+  const setup = accounts => {
+    const calls = { confirm: null, saved: 0, toasts: [] }, SCREEN_BIND = {}, chips = {};
+    const chip = id => ({ dataset: { abNone: id }, l: null, addEventListener(t, fn) { this.l = fn; } });
+    const el = { querySelectorAll: sel => (sel === '[data-ab-none]' ? (chips.none ??= accounts.map(a => chip(a.id))) : []), querySelector: () => null };
+    loadClassic('js/screens/abroad.ts', {
+      globals: { ...A, S: { accounts }, esc: s => String(s), fmtDate: s => s, SCREEN_BIND, bindEvents() {}, document: { getElementById: () => ({ innerHTML: '', scrollTop: 0 }) }, saveAccounts: () => { calls.saved++; return true; }, saveData: () => { calls.saved++; },
+        toast: m => calls.toasts.push(m), renderScreen() {}, openConfirm: (msg, fn, ok) => { calls.confirm = { msg, fn, ok }; } },
+      exports: [],
+    });
+    SCREEN_BIND.abroad(el);
+    return { calls, chips };
+  };
+  it('compte déjà dans la liste : confirmation, puis retiré', () => {
+    const acc = { id: '1', name: '3a VIAC', type: 'Pilier 3a', holdings: [], abroad: { country: 'Suisse', nature: 'bank' } };
+    const t = setup([acc]);
+    t.chips.none[0].l();
+    expect(acc.abroad).toEqual({ country: 'Suisse', nature: 'bank' });
+    expect(t.calls.confirm.msg).toBe('Retirer « 3a VIAC » des comptes à déclarer ? Le pays et la nature saisis seront effacés.');
+    t.calls.confirm.fn();
+    expect(acc.abroad).toBe(false);
+  });
+  it('compte pas encore classé : « Pas à l étranger » sans question', () => {
+    const acc = { id: '2', name: 'Kraken', type: 'Crypto / Exchange', holdings: [] };
+    const t = setup([acc]);
+    t.chips.none[0].l();
+    expect(t.calls.confirm).toBe(null);
+    expect(acc.abroad).toBe(false);
+  });
+});
