@@ -1,5 +1,5 @@
-const CACHE = "patrimoine-v180-a950bf7ddbdd1275";
-const SHELL = ["./assets/patrimoine-07324d010b17ac1a.js","./icon-180.png","./icon-192.png","./icon-32.png","./icon-512.png","./icon.svg","./index.html","./manifest.json","./mon-patrimoine.css","./mon-patrimoine.html","./mon-patrimoine.js"];
+const CACHE = "patrimoine-v181-4d18348e3f82b21c";
+const SHELL = ["./assets/patrimoine-547082b26620f565.js","./icon-180.png","./icon-192.png","./icon-32.png","./icon-512.png","./icon.svg","./index.html","./manifest.json","./mon-patrimoine.css","./mon-patrimoine.html","./mon-patrimoine.js"];
 const workerScope = self;
 /* ── Install : précache atomique du SHELL (tout ou rien) ── */
 workerScope.addEventListener("install", (e) => {
