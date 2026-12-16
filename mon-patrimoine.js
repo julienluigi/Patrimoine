@@ -1,2 +1,2 @@
-const APP_VERSION = '1.11.181';
-// APP_CACHE = 'patrimoine-v181-4d18348e3f82b21c'
+const APP_VERSION = '1.11.182';
+// APP_CACHE = 'patrimoine-v182-1e1f537c3da31038'
