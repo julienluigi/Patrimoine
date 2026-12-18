@@ -2,7 +2,7 @@
    Cloudflare Worker — proxy "patrimoine-prices"
    Déployé sur : https://patrimoine-prices.al-the-best.workers.dev
 
-   Quatre routes :
+   Cinq routes :
    1) ?symbols=MC.PA,AAPL,EURUSD=X      → cours spot Yahoo (v7 quote, crumb auth)
    2) ?chart=MC.PA&range=5y&interval=1d → historique Yahoo (v8 chart)
    3) ?search=FR0013412269              → recherche Yahoo (nom/ISIN → symbole, v1 search)
@@ -14,6 +14,11 @@
       Ajouter un service = une entrée dans LINKED_APIS (et le module correspondant dans l'appli).
       Secret du worker (Cloudflare → Settings → Variables and Secrets) : ANKR_KEY, clé gratuite de rpc.ankr.com
       pour ?api=evm. Sans elle, la route répond 501 et l'appli lit les réseaux un par un (RPC publics).
+   5) ?push=<action>                    → notifications (Web Push) : abonnement d'un appareil, plan de rappels, test.
+      Avec une tâche planifiée (Cron Trigger toutes les 15 min) qui envoie les rappels et surveille les seuils de cours.
+      Code : worker/notifications.ts et worker/web-push.ts ; installation : docs/notifications.md (base D1 « DB »,
+      secrets VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT). Sans eux, la route répond 501.
+      Le worker est désormais en plusieurs fichiers : `npm run build:proxy` les regroupe dans dist-proxy/proxy-worker.js.
 
    La récupération crumb/cookie (cache 5 min) est factorisée dans getCrumb()
    et partagée par les trois routes. Les v8 chart et v1 search n'ont pas besoin
@@ -25,6 +30,8 @@
    implicite qui masquait un échec réel côté logs de l'appli).
    ──────────────────────────────────────────────────────────────────────── */
 
+import { handlePushRoute, runScheduled, type NotifEnv } from './notifications';
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 
@@ -33,7 +40,7 @@ let _crumbCache = { cookie: '', crumb: '', expires: 0 };
 
 // Comptes liés : services et appels autorisés (lecture seule). Pour chaque appel, path(url) → chemin, ou null si paramètres invalides.
 // Secrets du worker (Cloudflare → Settings → Variables and Secrets)
-interface ProxyEnv { ANKR_KEY?: string }
+interface ProxyEnv extends NotifEnv { ANKR_KEY?: string }
 type LinkedGetCall = (url: URL) => string | null;
 // POST : corps de l'appli relayé s'il est conforme (body), ou corps construit ici (fixedBody + json)
 interface LinkedPostCall {
@@ -149,6 +156,25 @@ async function getCrumb(forceRefresh = false) {
   return _crumbCache;
 }
 
+// Cours spot de plusieurs symboles (tâche planifiée des notifications) → { symbole: cours }. Par paquets de 50.
+async function yahooQuotes(symbols: string[]) {
+  const out: Record<string, number> = {};
+  for (let i = 0; i < symbols.length; i += 50) {
+    const list = symbols.slice(i, i + 50).join(',');
+    const ask = async (force: boolean) => {
+      const { cookie, crumb } = await getCrumb(force);
+      const r = await fetch(`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(list)}&crumb=${encodeURIComponent(crumb)}`,
+        { headers: { 'User-Agent': UA, 'Cookie': cookie } });
+      const data = await r.json().catch(() => null) as { quoteResponse?: { result?: { symbol: string; regularMarketPrice?: number }[] } } | null;
+      return data?.quoteResponse?.result || [];
+    };
+    let res = await ask(false);
+    if (!res.length) res = await ask(true);   // crumb invalidé côté Yahoo : un nouvel essai
+    for (const q of res) if (q && typeof q.regularMarketPrice === 'number') out[q.symbol] = q.regularMarketPrice;
+  }
+  return out;
+}
+
 const routes = {   // exporté plus bas, derrière le contrôle des origines
   async fetch(req: Request, env?: ProxyEnv) {
     const url = new URL(req.url);
@@ -156,6 +182,9 @@ const routes = {   // exporté plus bas, derrière le contrôle des origines
     // ── ROUTE COMPTES LIÉS : pré-vol CORS des en-têtes de clés, puis appel ──
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LINKED_CORS });
     if (url.searchParams.has('api')) return linkedRoute(req, url, env);
+
+    // ── ROUTE NOTIFICATIONS (Web Push) ──
+    if (url.searchParams.has('push')) return handlePushRoute(req, url, env || {});
 
     // ── ROUTE HISTORIQUE (v8 chart) ──
     const chart = url.searchParams.get('chart');
@@ -256,5 +285,10 @@ export default {
     out.headers.set('Access-Control-Allow-Origin', origin);
     out.headers.append('Vary', 'Origin');
     return out;
+  },
+  // Tâche planifiée (Cron Trigger « */15 * * * * ») : rappels datés et seuils de cours des notifications
+  async scheduled(_event: unknown, env: ProxyEnv, ctx?: { waitUntil(p: Promise<unknown>): void }) {
+    const run = runScheduled(env, { yahooQuotes });
+    if (ctx) ctx.waitUntil(run); else await run;
   },
 };

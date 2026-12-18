@@ -22,7 +22,7 @@ npm run preview
 
 La prévisualisation sert `dist/` sur un port distinct avec le service worker de production. Ouvrir l’application une première fois en ligne, attendre l’activation du service worker, puis recharger hors ligne. Vite regroupe les scripts dans leur ordre de chargement et minifie le JavaScript. Le service worker précache les fichiers de ce build. L’URL historique `mon-patrimoine.js` sert un petit fichier de version pour les PWA déjà installées.
 
-Pour déployer ce changement, sélectionner **Settings → Pages → Source → GitHub Actions** avant sa fusion sur `main`. Le workflow teste et construit chaque proposition, puis publie le contenu de `dist/` après fusion. Le proxy Cloudflare se construit avec `npm run build:proxy`. Son fichier `dist-proxy/proxy-worker.js` se déploie séparément sur Cloudflare.
+Pour déployer ce changement, sélectionner **Settings → Pages → Source → GitHub Actions** avant sa fusion sur `main`. Le workflow teste et construit chaque proposition, puis publie le contenu de `dist/` après fusion. Le proxy Cloudflare se construit avec `npm run build:proxy`, qui regroupe ses fichiers sources en un seul. Son fichier `dist-proxy/proxy-worker.js` se déploie séparément sur Cloudflare. Les notifications demandent en plus une base D1, des clés VAPID et une tâche planifiée : voir [docs/notifications.md](docs/notifications.md).
 
 ## Exécuter les tests
 

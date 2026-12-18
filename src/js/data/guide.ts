@@ -142,6 +142,8 @@ const GUIDE_ARTICLES: readonly GuideArticle[] = [
     sections: [
       { title: 'Sauvegarder', steps: ['Menu ☰ › <b>Sauvegarder mes données</b>.', "Choisissez où l'enregistrer (fichier, cloud…). L'appli vous rappelle quand la dernière sauvegarde date un peu.", 'Pour revenir en arrière ou changer de téléphone : Réglages › <b>Restaurer une sauvegarde</b>.'] },
       { title: 'Protéger', text: "Réglages › <b>Verrouillage par code</b> (et biométrie si votre téléphone le permet). L'œil du menu cache tous les montants d'un geste." },
+      { title: 'Notifications', needs: 'notifEnable', steps: ['Réglages › <b>Notifications</b>, puis activez-les sur ce téléphone.', "Choisissez ce qui vous intéresse et l'heure des rappels : investissements programmés, échéances de crédit, alertes de cours, ordres limite, sauvegarde, enveloppes, 3a.", '« Envoyer une notification de test » vérifie que tout fonctionne.'] },
+      { needs: 'notifEnable', tips: ["Sur iPhone, ajoutez d'abord l'appli à l'écran d'accueil depuis Safari, puis ouvrez-la depuis son icône.", "Pour vous prévenir appli fermée, le serveur de l'appli reçoit les noms et les dates de vos rappels et les seuils de vos alertes ; aucun montant, sauf le reste à verser sur le 3a."] },
     ], related: ['start', 'import'] },
 
   { id: 'search', title: 'Recherche et titres suivis', sub: "Trouver un titre, suivre un cours", screens: ['recherche'], open: 'recherche',

@@ -14,6 +14,7 @@ Le dernier script, [mon-patrimoine.ts](../src/mon-patrimoine.ts), initialise l�
 | Où changer une règle ou une formule ? | [Fonctionnalités](../src/js/features) et [calculs communs](../src/utils.ts) |
 | Où sont lus les cours et les fichiers CSV ? | [Services](../src/js/services). Le [proxy Cloudflare](../worker/proxy-worker.ts) traite certaines requêtes externes. |
 | Où se trouvent les exemples du premier lancement ? | [Données de démonstration](../src/js/data/demo.ts) |
+| Comment l'appli envoie-t-elle des notifications ? | Le [plan des rappels](../src/js/features/notif-plan.ts) part vers le [worker](../worker/notifications.ts), qui envoie les messages par Web Push ; le [service worker](../src/sw.ts) les affiche. Voir [notifications.md](notifications.md). |
 | Comment une version reste-t-elle utilisable hors ligne ? | Le [service worker du navigateur](../src/sw.ts) précache les fichiers de l’application. La [gestion des mises à jour](../src/js/core/app-update.ts) vérifie la version disponible. |
 
 ## Un exemple à suivre : modifier un crédit

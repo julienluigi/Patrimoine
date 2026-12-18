@@ -83,6 +83,46 @@ workerScope.addEventListener('fetch', e => {
   e.respondWith(networkFirst(req));
 });
 
+/* ── Notifications (Web Push, envoyées par le worker : worker/notifications.ts) ──
+   Message : { title, body, go?, acc?, tag? } en JSON. Au toucher : l'appli ouverte passe au premier plan sur l'écran
+   « go » (message notif-open, js/screens/notifications.ts) ; sinon elle s'ouvre avec ?go=…&acc=…. */
+interface PushMessage { title?: string; body?: string; go?: string; acc?: string; tag?: string }
+interface PushEventLike extends ExtendableEvent { data: { json(): unknown } | null }
+interface NotificationEventLike extends ExtendableEvent { notification: Notification }
+
+workerScope.addEventListener('push', (ev: Event) => {
+  const e = ev as PushEventLike;
+  let msg: PushMessage = {};
+  try { msg = (e.data ? e.data.json() : {}) as PushMessage; } catch { msg = {}; }
+  const base = workerScope.registration.scope;
+  e.waitUntil(workerScope.registration.showNotification(msg.title || 'Mon patrimoine', {
+    body: msg.body || '',
+    icon: new URL('icons/notif-192.png', base).href,
+    badge: new URL('icons/notif-badge-96.png', base).href,
+    tag: msg.tag || undefined,
+    data: { go: msg.go || '', acc: msg.acc || '' },
+  }));
+});
+
+workerScope.addEventListener('notificationclick', (ev: Event) => {
+  const e = ev as NotificationEventLike;
+  e.notification.close();
+  const data = (e.notification.data || {}) as { go?: string; acc?: string };
+  e.waitUntil((async () => {
+    const wins = await workerScope.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const app = wins.find(w => w.url.startsWith(workerScope.registration.scope));
+    if (app) {
+      await app.focus().catch(() => app);
+      app.postMessage({ type: 'notif-open', go: data.go, acc: data.acc });
+      return;
+    }
+    const url = new URL('mon-patrimoine.html', workerScope.registration.scope);
+    if (data.go) url.searchParams.set('go', data.go);
+    if (data.acc) url.searchParams.set('acc', data.acc);
+    await workerScope.clients.openWindow(url.href);
+  })());
+});
+
 /* ── Strategies ── */
 
 async function shellFirst(req: Request, key: string) {

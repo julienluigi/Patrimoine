@@ -20,6 +20,7 @@ const BACKUP_EXCLUDE = {
   'patrimoine-bglog':   'journal de débogage',
   'patrimoine-version': 'dernière version vue (fenêtre Nouveautés)',
   [BACKUP_META_KEY]:    'date de la dernière sauvegarde de CET appareil',
+  'patrimoine-notif-device': 'abonnement aux notifications propre à CET appareil (js/screens/notifications.ts)',
 };
 const SETTINGS_PRIVATE_FIELDS = ['priceApiKey', 'fmpApiKey', 'lockEnabled', 'lockHash', 'lockSalt', 'lockBio', 'lockBioId', 'lockDelay', 'lockFails', 'lockUntil'];
 const _BK_SETTINGS = 'patrimoine-settings';
